@@ -191,14 +191,14 @@ onUnmounted(() => {
 
 const getGenderColor = (sex: string) => {
     if (sex === 'M') {
-        return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800';
+        return 'bg-blue-950/95 text-blue-200 border-blue-400/50';
     }
 
     if (sex === 'F') {
-        return 'bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-200 dark:border-pink-800';
+        return 'bg-pink-950/95 text-pink-200 border-pink-400/50';
     }
 
-    return 'bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-800';
+    return 'bg-slate-800/95 text-slate-200 border-slate-400/50';
 };
 
 const displayName = computed(() => {
@@ -403,7 +403,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                             <User class="h-10 w-10 sm:h-12 sm:w-12" />
                         </div>
                         <span
-                            class="absolute -right-1 -bottom-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-xs sm:px-2.5 sm:text-xs"
+                            class="absolute -right-1 -bottom-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-md backdrop-blur-xs sm:px-2.5 sm:text-xs"
                             :class="getGenderColor(personData?.person?.sex)"
                         >
                             {{
