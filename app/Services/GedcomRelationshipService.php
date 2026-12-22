@@ -1,0 +1,881 @@
+<?php
+
+namespace App\Services;
+
+class GedcomRelationshipService
+{
+    /**
+     * Find and describe the relationship between two individuals.
+     *
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<array-key, int|bool>|null  $allowedMap
+     * @return array<string, mixed>
+     */
+    public function findRelationship(string $idA, string $idB, array $allIndividuals, ?array $allowedMap = null): array
+    {
+        $personA = $allIndividuals[$idA];
+        $personB = $allIndividuals[$idB];
+
+        if ($idA === $idB) {
+            return [
+                'connected' => true,
+                'type' => 'self',
+                'is_blood' => true,
+                'is_half' => false,
+                'title' => 'Same Person',
+                'a_to_b' => sprintf('%s is the same person as %s.', $personA['name'], $personB['name']),
+                'b_to_a' => sprintf('%s is the same person as %s.', $personB['name'], $personA['name']),
+                'a_relation_label' => 'Self',
+                'b_relation_label' => 'Self',
+                'description' => sprintf('You selected %s for both people.', $personA['name']),
+                'distance' => 0,
+                'depth_a' => 0,
+                'depth_b' => 0,
+                'person_a' => $this->formatPerson($personA),
+                'person_b' => $this->formatPerson($personB),
+                'common_ancestor' => null,
+                'common_ancestors' => [],
+                'branch_a' => [],
+                'branch_b' => [],
+                'path' => [
+                    [
+                        'person' => $this->formatPerson($personA),
+                        'relation_from_prev' => null,
+                        'edge_type' => 'start',
+                    ],
+                ],
+                'lineage_text' => [],
+            ];
+        }
+
+        // 1. Try finding a blood relationship via Lowest Common Ancestor (LCA)
+        $blood = $this->findBloodRelationship($idA, $idB, $allIndividuals, $allowedMap);
+        if ($blood !== null) {
+            return $blood;
+        }
+
+        // 2. Fall back to shortest graph path (including spouses / in-laws)
+        $marriage = $this->findMarriagePath($idA, $idB, $allIndividuals, $allowedMap);
+        if ($marriage !== null) {
+            return $marriage;
+        }
+
+        // 3. No connection found within visible tree
+        return [
+            'connected' => false,
+            'type' => 'unrelated',
+            'is_blood' => false,
+            'is_half' => false,
+            'title' => 'No Direct Connection Found',
+            'a_to_b' => sprintf('No family connection was found between %s and %s.', $personA['name'], $personB['name']),
+            'b_to_a' => sprintf('No family connection was found between %s and %s.', $personB['name'], $personA['name']),
+            'a_relation_label' => 'Unrelated',
+            'b_relation_label' => 'Unrelated',
+            'description' => sprintf(
+                'We could not find a shared ancestor or marriage path connecting %s and %s in the visible family tree.',
+                $personA['name'],
+                $personB['name']
+            ),
+            'distance' => null,
+            'depth_a' => null,
+            'depth_b' => null,
+            'person_a' => $this->formatPerson($personA),
+            'person_b' => $this->formatPerson($personB),
+            'common_ancestor' => null,
+            'common_ancestors' => [],
+            'branch_a' => [],
+            'branch_b' => [],
+            'path' => [],
+            'lineage_text' => [],
+        ];
+    }
+
+    /**
+     * Find the closest blood relationship via BFS upward from both individuals.
+     *
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<array-key, int|bool>|null  $allowedMap
+     * @return array<string, mixed>|null
+     */
+    private function findBloodRelationship(string $idA, string $idB, array $allIndividuals, ?array $allowedMap): ?array
+    {
+        $ancestorsA = $this->collectAncestorPaths($idA, $allIndividuals, $allowedMap);
+        $ancestorsB = $this->collectAncestorPaths($idB, $allIndividuals, $allowedMap);
+
+        $commonIds = array_intersect(array_keys($ancestorsA), array_keys($ancestorsB));
+        if (empty($commonIds)) {
+            return null;
+        }
+
+        // Pick the closest common ancestor (minimize dA + dB, tie-break by smaller |dA - dB|, then smaller dA)
+        $bestCa = null;
+        $bestScore = null;
+
+        foreach ($commonIds as $caId) {
+            $dA = count($ancestorsA[$caId]) - 1;
+            $dB = count($ancestorsB[$caId]) - 1;
+            $score = [$dA + $dB, abs($dA - $dB), $dA];
+
+            if ($bestScore === null || $score < $bestScore) {
+                $bestScore = $score;
+                $bestCa = $caId;
+            }
+        }
+
+        $pathUpA = $ancestorsA[$bestCa]; // [idA, ..., bestCa]
+        $pathUpB = $ancestorsB[$bestCa]; // [idB, ..., bestCa]
+
+        $dA = count($pathUpA) - 1;
+        $dB = count($pathUpB) - 1;
+
+        // Reverse so they go from Common Ancestor DOWN to Person A / Person B
+        $pathDownA = array_reverse($pathUpA); // [bestCa, ..., idA]
+        $pathDownB = array_reverse($pathUpB); // [bestCa, ..., idB]
+
+        // Collect all shared common ancestors at the same exact depth that serve as co-parents
+        $commonAncestorIds = [$bestCa];
+        $isHalf = false;
+
+        if ($dA >= 1 && $dB >= 1) {
+            $topChildA = $pathDownA[1];
+            $topChildB = $pathDownB[1];
+
+            $parentsA = $this->filterAllowed($allIndividuals[$topChildA]['parents'] ?? [], $allIndividuals, $allowedMap);
+            $parentsB = $this->filterAllowed($allIndividuals[$topChildB]['parents'] ?? [], $allIndividuals, $allowedMap);
+
+            $sharedParents = array_values(array_intersect($parentsA, $parentsB));
+
+            if (count($sharedParents) >= 2) {
+                $commonAncestorIds = array_slice($sharedParents, 0, 2);
+                $isHalf = false;
+            } else {
+                // Only mark as "half" if we have evidence that at least one child has a different second parent
+                // OR if both have known parents that don't overlap beyond 1.
+                $hasDifferentSecondParent = (count($parentsA) >= 2 || count($parentsB) >= 2) && count($sharedParents) === 1;
+                if ($hasDifferentSecondParent) {
+                    $isHalf = true;
+                }
+            }
+        }
+
+        $personA = $allIndividuals[$idA];
+        $personB = $allIndividuals[$idB];
+
+        $labelAForB = $this->getBloodLabel($dA, $dB, $personA['sex'] ?? 'U', $isHalf);
+        $labelBForA = $this->getBloodLabel($dB, $dA, $personB['sex'] ?? 'U', $isHalf);
+        $title = $this->getBloodSummaryTitle($dA, $dB, $personA['sex'] ?? 'U', $personB['sex'] ?? 'U', $isHalf);
+
+        $commonAncestorsFormatted = array_map(
+            fn (string $cid) => $this->formatPerson($allIndividuals[$cid]),
+            $commonAncestorIds
+        );
+
+        // Build branch arrays (excluding the common ancestor itself at index 0, so branches start at child of CA)
+        $branchA = $this->buildDownwardBranch($pathDownA, $allIndividuals, $dA, $commonAncestorIds);
+        $branchB = $this->buildDownwardBranch($pathDownB, $allIndividuals, $dB, $commonAncestorIds);
+
+        // Build flat path from A -> ... -> CA -> ... -> B for fallback/linear views
+        $flatPath = $this->buildFlatBloodPath($pathUpA, $pathDownB, $allIndividuals);
+
+        $type = ($dA === 0 || $dB === 0) ? 'direct' : 'blood';
+        $lineageText = $this->buildBloodLineageText($dA, $dB, $pathDownA, $pathDownB, $allIndividuals, $commonAncestorIds);
+        $description = $this->buildBloodDescription(
+            $personA,
+            $personB,
+            $dA,
+            $dB,
+            $title,
+            $labelAForB,
+            $labelBForA,
+            $commonAncestorIds,
+            $allIndividuals,
+            $isHalf
+        );
+
+        return [
+            'connected' => true,
+            'type' => $type,
+            'is_blood' => true,
+            'is_half' => $isHalf,
+            'title' => $title,
+            'a_to_b' => sprintf('%s is %s’s %s.', $personA['name'], $personB['name'], strtolower($labelAForB)),
+            'b_to_a' => sprintf('%s is %s’s %s.', $personB['name'], $personA['name'], strtolower($labelBForA)),
+            'a_relation_label' => $labelAForB,
+            'b_relation_label' => $labelBForA,
+            'description' => $description,
+            'distance' => $dA + $dB,
+            'depth_a' => $dA,
+            'depth_b' => $dB,
+            'person_a' => $this->formatPerson($personA),
+            'person_b' => $this->formatPerson($personB),
+            'common_ancestor' => $commonAncestorsFormatted[0],
+            'common_ancestors' => $commonAncestorsFormatted,
+            'branch_a' => $branchA,
+            'branch_b' => $branchB,
+            'path' => $flatPath,
+            'lineage_text' => $lineageText,
+        ];
+    }
+
+    /**
+     * Collect shortest ancestor path from startId upward to every reachable ancestor.
+     *
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<array-key, int|bool>|null  $allowedMap
+     * @return array<string, array<int, string>>
+     */
+    private function collectAncestorPaths(string $startId, array $allIndividuals, ?array $allowedMap): array
+    {
+        $paths = [$startId => [$startId]];
+        $queue = [$startId];
+
+        while (! empty($queue)) {
+            $currId = array_shift($queue);
+            if (! isset($allIndividuals[$currId])) {
+                continue;
+            }
+
+            $parents = $this->filterAllowed($allIndividuals[$currId]['parents'] ?? [], $allIndividuals, $allowedMap);
+            foreach ($parents as $pId) {
+                if (! isset($paths[$pId])) {
+                    $paths[$pId] = [...$paths[$currId], $pId];
+                    $queue[] = $pId;
+                }
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Find the shortest path across parent, child, and spouse edges.
+     *
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<array-key, int|bool>|null  $allowedMap
+     * @return array<string, mixed>|null
+     */
+    private function findMarriagePath(string $idA, string $idB, array $allIndividuals, ?array $allowedMap): ?array
+    {
+        $queue = [[$idA]];
+        $edgeQueue = [[]];
+        $visited = [$idA => true];
+
+        $foundPath = null;
+        $foundEdges = null;
+
+        while (! empty($queue)) {
+            $path = array_shift($queue);
+            $edges = array_shift($edgeQueue);
+            $currId = $path[count($path) - 1];
+
+            if ($currId === $idB) {
+                $foundPath = $path;
+                $foundEdges = $edges;
+                break;
+            }
+
+            if (count($path) > 16) {
+                continue; // Safety limit
+            }
+
+            $curr = $allIndividuals[$currId] ?? null;
+            if (! $curr) {
+                continue;
+            }
+
+            // Collect neighbor edges: spouses, parents, children
+            $neighbors = [];
+            foreach ($this->getSpouseIds($currId, $allIndividuals, $allowedMap) as $spId) {
+                $neighbors[] = [$spId, 'spouse'];
+            }
+            foreach ($this->filterAllowed($curr['parents'] ?? [], $allIndividuals, $allowedMap) as $pId) {
+                $neighbors[] = [$pId, 'parent'];
+            }
+            foreach ($this->filterAllowed($curr['children'] ?? [], $allIndividuals, $allowedMap) as $cId) {
+                $neighbors[] = [$cId, 'child'];
+            }
+
+            foreach ($neighbors as [$nextId, $edgeType]) {
+                if (! isset($visited[$nextId])) {
+                    $visited[$nextId] = true;
+                    $queue[] = [...$path, $nextId];
+                    $edgeQueue[] = [...$edges, $edgeType];
+                }
+            }
+        }
+
+        if ($foundPath === null || $foundEdges === null) {
+            return null;
+        }
+
+        $personA = $allIndividuals[$idA];
+        $personB = $allIndividuals[$idB];
+
+        $flatPath = [];
+        $lineageText = [];
+
+        foreach ($foundPath as $idx => $pid) {
+            $ind = $allIndividuals[$pid];
+            if ($idx === 0) {
+                $flatPath[] = [
+                    'person' => $this->formatPerson($ind),
+                    'relation_from_prev' => null,
+                    'edge_type' => 'start',
+                ];
+            } else {
+                $edgeType = $foundEdges[$idx - 1];
+                $prevInd = $allIndividuals[$foundPath[$idx - 1]];
+                $relLabel = $this->getStepLabel($edgeType, $ind['sex'] ?? 'U');
+
+                $flatPath[] = [
+                    'person' => $this->formatPerson($ind),
+                    'relation_from_prev' => $relLabel,
+                    'edge_type' => $edgeType,
+                ];
+                $lineageText[] = sprintf(
+                    '%s is the %s of %s',
+                    $ind['name'],
+                    strtolower($relLabel),
+                    $prevInd['name']
+                );
+            }
+        }
+
+        [$title, $labelAForB, $labelBForA, $type] = $this->classifyMarriagePath($foundEdges, $personA['sex'] ?? 'U', $personB['sex'] ?? 'U');
+
+        $steps = count($foundEdges);
+        $description = $type === 'spouse'
+            ? sprintf('%s and %s are spouses.', $personA['name'], $personB['name'])
+            : sprintf(
+                '%s and %s are connected by marriage through %d %s in the family tree.',
+                $personA['name'],
+                $personB['name'],
+                $steps,
+                $steps === 1 ? 'step' : 'steps'
+            );
+
+        return [
+            'connected' => true,
+            'type' => $type,
+            'is_blood' => false,
+            'is_half' => false,
+            'title' => $title,
+            'a_to_b' => sprintf('%s is %s’s %s.', $personA['name'], $personB['name'], strtolower($labelAForB)),
+            'b_to_a' => sprintf('%s is %s’s %s.', $personB['name'], $personA['name'], strtolower($labelBForA)),
+            'a_relation_label' => $labelAForB,
+            'b_relation_label' => $labelBForA,
+            'description' => $description,
+            'distance' => $steps,
+            'depth_a' => null,
+            'depth_b' => null,
+            'person_a' => $this->formatPerson($personA),
+            'person_b' => $this->formatPerson($personB),
+            'common_ancestor' => null,
+            'common_ancestors' => [],
+            'branch_a' => [],
+            'branch_b' => [],
+            'path' => $flatPath,
+            'lineage_text' => $lineageText,
+        ];
+    }
+
+    /**
+     * Classify simple marriage / in-law paths into human-readable titles.
+     *
+     * @param  array<int, string>  $edges  Edges from A to B
+     * @return array{0: string, 1: string, 2: string, 3: string}
+     */
+    private function classifyMarriagePath(array $edges, string $sexA, string $sexB): array
+    {
+        $pattern = implode('->', $edges);
+
+        return match ($pattern) {
+            'spouse' => [
+                'Spouses',
+                $this->gendered($sexA, 'Husband', 'Wife', 'Spouse'),
+                $this->gendered($sexB, 'Husband', 'Wife', 'Spouse'),
+                'spouse',
+            ],
+            'spouse->parent' => [
+                'Child-in-Law & Parent-in-Law',
+                $this->gendered($sexA, 'Son-in-Law', 'Daughter-in-Law', 'Child-in-Law'),
+                $this->gendered($sexB, 'Father-in-Law', 'Mother-in-Law', 'Parent-in-Law'),
+                'marriage',
+            ],
+            'child->spouse' => [
+                'Parent-in-Law & Child-in-Law',
+                $this->gendered($sexA, 'Father-in-Law', 'Mother-in-Law', 'Parent-in-Law'),
+                $this->gendered($sexB, 'Son-in-Law', 'Daughter-in-Law', 'Child-in-Law'),
+                'marriage',
+            ],
+            'spouse->parent->child', 'parent->child->spouse' => [
+                'Siblings-in-Law',
+                $this->gendered($sexA, 'Brother-in-Law', 'Sister-in-Law', 'Sibling-in-Law'),
+                $this->gendered($sexB, 'Brother-in-Law', 'Sister-in-Law', 'Sibling-in-Law'),
+                'marriage',
+            ],
+            'parent->spouse' => [
+                'Stepchild & Stepparent',
+                $this->gendered($sexA, 'Stepson', 'Stepdaughter', 'Stepchild'),
+                $this->gendered($sexB, 'Stepfather', 'Stepmother', 'Stepparent'),
+                'marriage',
+            ],
+            'spouse->child' => [
+                'Stepparent & Stepchild',
+                $this->gendered($sexA, 'Stepfather', 'Stepmother', 'Stepparent'),
+                $this->gendered($sexB, 'Stepson', 'Stepdaughter', 'Stepchild'),
+                'marriage',
+            ],
+            default => [
+                'Connected by Marriage',
+                'Relative by Marriage',
+                'Relative by Marriage',
+                'marriage',
+            ],
+        };
+    }
+
+    /**
+     * Label describing what person X (at depth dX from CA) is to person Y (at depth dY from CA).
+     */
+    private function getBloodLabel(int $dX, int $dY, string $sexX, bool $isHalf): string
+    {
+        $halfPrefix = $isHalf ? 'Half-' : '';
+
+        // Direct ancestor of Y
+        if ($dX === 0) {
+            if ($dY === 1) {
+                return $this->gendered($sexX, 'Father', 'Mother', 'Parent');
+            }
+            if ($dY === 2) {
+                return $this->gendered($sexX, 'Grandfather', 'Grandmother', 'Grandparent');
+            }
+
+            return $this->greatPrefix($dY - 2).$this->gendered($sexX, 'Grandfather', 'Grandmother', 'Grandparent');
+        }
+
+        // Direct descendant of Y
+        if ($dY === 0) {
+            if ($dX === 1) {
+                return $this->gendered($sexX, 'Son', 'Daughter', 'Child');
+            }
+            if ($dX === 2) {
+                return $this->gendered($sexX, 'Grandson', 'Granddaughter', 'Grandchild');
+            }
+
+            return $this->greatPrefix($dX - 2).$this->gendered($sexX, 'Grandson', 'Granddaughter', 'Grandchild');
+        }
+
+        // Siblings
+        if ($dX === 1 && $dY === 1) {
+            return $halfPrefix.$this->gendered($sexX, 'Brother', 'Sister', 'Sibling');
+        }
+
+        // Aunt / Uncle
+        if ($dX === 1 && $dY >= 2) {
+            $prefix = $dY === 2 ? '' : $this->greatPrefix($dY - 2);
+
+            return $halfPrefix.$prefix.$this->gendered($sexX, 'Uncle', 'Aunt', 'Aunt/Uncle');
+        }
+
+        // Niece / Nephew
+        if ($dX >= 2 && $dY === 1) {
+            $prefix = $dX === 2 ? '' : $this->greatPrefix($dX - 2);
+
+            return $halfPrefix.$prefix.$this->gendered($sexX, 'Nephew', 'Niece', 'Niece/Nephew');
+        }
+
+        // Cousins
+        $degree = min($dX, $dY) - 1;
+        $removed = abs($dX - $dY);
+        $ordinal = $this->ordinal($degree);
+        $removedText = $this->removedText($removed);
+
+        return trim("{$halfPrefix}{$ordinal} Cousin{$removedText}");
+    }
+
+    /**
+     * Concise symmetric title for the header banner.
+     */
+    private function getBloodSummaryTitle(int $dA, int $dB, string $sexA, string $sexB, bool $isHalf): string
+    {
+        $halfPrefix = $isHalf ? 'Half ' : '';
+
+        if ($dA === 0 || $dB === 0) {
+            $labelA = $this->getBloodLabel($dA, $dB, $sexA, false);
+            $labelB = $this->getBloodLabel($dB, $dA, $sexB, false);
+
+            return $dA === 0 ? "{$labelA} & {$labelB}" : "{$labelB} & {$labelA}";
+        }
+
+        if ($dA === 1 && $dB === 1) {
+            return $halfPrefix.'Siblings';
+        }
+
+        if ($dA === 1 || $dB === 1) {
+            $labelA = $this->getBloodLabel($dA, $dB, $sexA, $isHalf);
+            $labelB = $this->getBloodLabel($dB, $dA, $sexB, $isHalf);
+
+            return $dA === 1 ? "{$labelA} & {$labelB}" : "{$labelB} & {$labelA}";
+        }
+
+        $degree = min($dA, $dB) - 1;
+        $removed = abs($dA - $dB);
+        $ordinal = $this->ordinal($degree);
+        $removedText = $this->removedText($removed);
+
+        return trim("{$halfPrefix}{$ordinal} Cousins{$removedText}");
+    }
+
+    /**
+     * @param  array<int, string>  $pathDown
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<int, string>  $commonAncestorIds
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildDownwardBranch(array $pathDown, array $allIndividuals, int $depth, array $commonAncestorIds): array
+    {
+        $branch = [];
+        $total = count($pathDown);
+
+        for ($i = 1; $i < $total; $i++) {
+            $ind = $allIndividuals[$pathDown[$i]];
+            $prevInd = $allIndividuals[$pathDown[$i - 1]];
+            $isEndpoint = ($i === $total - 1);
+
+            $branch[] = [
+                'person' => $this->formatPerson($ind),
+                'generation_from_ca' => $i,
+                'relation_from_prev' => $this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child'),
+                'parent_name' => ($i === 1 && count($commonAncestorIds) > 1)
+                    ? implode(' & ', array_map(fn (string $cid) => $allIndividuals[$cid]['name'], $commonAncestorIds))
+                    : $prevInd['name'],
+                'is_endpoint' => $isEndpoint,
+                'is_target' => $isEndpoint && $depth > 0,
+            ];
+        }
+
+        return $branch;
+    }
+
+    /**
+     * @param  array<int, string>  $pathUpA
+     * @param  array<int, string>  $pathDownB
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildFlatBloodPath(array $pathUpA, array $pathDownB, array $allIndividuals): array
+    {
+        $flat = [];
+
+        foreach ($pathUpA as $i => $pid) {
+            $ind = $allIndividuals[$pid];
+            if ($i === 0) {
+                $flat[] = [
+                    'person' => $this->formatPerson($ind),
+                    'relation_from_prev' => null,
+                    'edge_type' => 'start',
+                ];
+            } else {
+                $flat[] = [
+                    'person' => $this->formatPerson($ind),
+                    'relation_from_prev' => $this->gendered($ind['sex'] ?? 'U', 'Father', 'Mother', 'Parent'),
+                    'edge_type' => 'parent',
+                ];
+            }
+        }
+
+        for ($i = 1; $i < count($pathDownB); $i++) {
+            $ind = $allIndividuals[$pathDownB[$i]];
+            $flat[] = [
+                'person' => $this->formatPerson($ind),
+                'relation_from_prev' => $this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child'),
+                'edge_type' => 'child',
+            ];
+        }
+
+        return $flat;
+    }
+
+    /**
+     * @param  array<int, string>  $pathDownA
+     * @param  array<int, string>  $pathDownB
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<int, string>  $commonAncestorIds
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildBloodLineageText(int $dA, int $dB, array $pathDownA, array $pathDownB, array $allIndividuals, array $commonAncestorIds): array
+    {
+        $lines = [];
+        $caNames = implode(' & ', array_map(fn (string $cid) => $allIndividuals[$cid]['name'], $commonAncestorIds));
+
+        if ($dA === 0) {
+            for ($i = 1; $i < count($pathDownB); $i++) {
+                $ind = $allIndividuals[$pathDownB[$i]];
+                $prev = $allIndividuals[$pathDownB[$i - 1]];
+                $lines[] = [
+                    'branch' => 'direct',
+                    'person_id' => $ind['id'],
+                    'text' => sprintf(
+                        '%s is the %s of %s',
+                        $ind['name'],
+                        strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
+                        $prev['name']
+                    ),
+                ];
+            }
+
+            return $lines;
+        }
+
+        if ($dB === 0) {
+            for ($i = 1; $i < count($pathDownA); $i++) {
+                $ind = $allIndividuals[$pathDownA[$i]];
+                $prev = $allIndividuals[$pathDownA[$i - 1]];
+                $lines[] = [
+                    'branch' => 'direct',
+                    'person_id' => $ind['id'],
+                    'text' => sprintf(
+                        '%s is the %s of %s',
+                        $ind['name'],
+                        strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
+                        $prev['name']
+                    ),
+                ];
+            }
+
+            return $lines;
+        }
+
+        for ($i = 1; $i < count($pathDownA); $i++) {
+            $ind = $allIndividuals[$pathDownA[$i]];
+            $prevLabel = $i === 1 ? $caNames : $allIndividuals[$pathDownA[$i - 1]]['name'];
+            $lines[] = [
+                'branch' => 'a',
+                'person_id' => $ind['id'],
+                'text' => sprintf(
+                    '%s is the %s of %s',
+                    $ind['name'],
+                    strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
+                    $prevLabel
+                ),
+            ];
+        }
+
+        for ($i = 1; $i < count($pathDownB); $i++) {
+            $ind = $allIndividuals[$pathDownB[$i]];
+            $prevLabel = $i === 1 ? $caNames : $allIndividuals[$pathDownB[$i - 1]]['name'];
+            $lines[] = [
+                'branch' => 'b',
+                'person_id' => $ind['id'],
+                'text' => sprintf(
+                    '%s is the %s of %s',
+                    $ind['name'],
+                    strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
+                    $prevLabel
+                ),
+            ];
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param  array<string, mixed>  $personA
+     * @param  array<string, mixed>  $personB
+     * @param  array<int, string>  $commonAncestorIds
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     */
+    private function buildBloodDescription(
+        array $personA,
+        array $personB,
+        int $dA,
+        int $dB,
+        string $title,
+        string $labelAForB,
+        string $labelBForA,
+        array $commonAncestorIds,
+        array $allIndividuals,
+        bool $isHalf
+    ): string {
+        if ($dA === 0) {
+            return sprintf(
+                '%s is a direct ancestor of %s (%s generation%s apart).',
+                $personA['name'],
+                $personB['name'],
+                $dB,
+                $dB === 1 ? '' : 's'
+            );
+        }
+
+        if ($dB === 0) {
+            return sprintf(
+                '%s is a direct descendant of %s (%s generation%s apart).',
+                $personA['name'],
+                $personB['name'],
+                $dA,
+                $dA === 1 ? '' : 's'
+            );
+        }
+
+        $caNames = implode(' & ', array_map(fn (string $cid) => $allIndividuals[$cid]['name'], $commonAncestorIds));
+        $sharedWord = count($commonAncestorIds) > 1 ? 'their shared ancestors' : 'their shared ancestor';
+        if ($dA === 1 && $dB === 1) {
+            $sharedWord = count($commonAncestorIds) > 1 ? 'their parents' : ($isHalf ? 'their shared parent' : 'their parent');
+        } elseif ($dA === 2 && $dB === 2) {
+            $sharedWord = count($commonAncestorIds) > 1 ? 'their grandparents' : 'their grandparent';
+        }
+
+        return sprintf(
+            '%s and %s are %s through %s, %s.',
+            $personA['name'],
+            $personB['name'],
+            strtolower($title),
+            $sharedWord,
+            $caNames
+        );
+    }
+
+    /**
+     * Format an individual payload consistently for the frontend.
+     *
+     * @param  array<string, mixed>  $ind
+     * @return array<string, mixed>
+     */
+    private function formatPerson(array $ind): array
+    {
+        return [
+            'id' => $ind['id'],
+            'name' => $ind['name'] ?? 'Unknown',
+            'given_name' => $ind['given_name'] ?? '',
+            'surname' => $ind['surname'] ?? '',
+            'sex' => $ind['sex'] ?? 'U',
+            'birth_date' => $ind['birth_date'] ?? null,
+            'birth_year' => $ind['birth_year'] ?? null,
+            'birth_place' => GedcomParserService::cleanPlace($ind['birth_place'] ?? null),
+            'death_date' => $ind['death_date'] ?? null,
+            'death_year' => $ind['death_year'] ?? null,
+            'death_place' => GedcomParserService::cleanPlace($ind['death_place'] ?? null),
+            'primary_media' => $ind['primary_media'] ?? null,
+            'portrait_url' => $ind['portrait_url'] ?? $ind['primary_media']['portrait_url'] ?? null,
+        ];
+    }
+
+    /**
+     * Collect spouses (explicit + co-parents via shared children).
+     *
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<array-key, int|bool>|null  $allowedMap
+     * @return array<int, string>
+     */
+    private function getSpouseIds(string $personId, array $allIndividuals, ?array $allowedMap): array
+    {
+        $ind = $allIndividuals[$personId] ?? null;
+        if (! $ind) {
+            return [];
+        }
+
+        $spouses = $ind['spouses'] ?? [];
+        foreach ($ind['children'] ?? [] as $cId) {
+            if (isset($allIndividuals[$cId])) {
+                foreach ($allIndividuals[$cId]['parents'] ?? [] as $coParentId) {
+                    if ($coParentId !== $personId) {
+                        $spouses[] = $coParentId;
+                    }
+                }
+            }
+        }
+
+        return $this->filterAllowed(array_values(array_unique($spouses)), $allIndividuals, $allowedMap);
+    }
+
+    /**
+     * @param  array<int, string>  $ids
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<array-key, int|bool>|null  $allowedMap
+     * @return array<int, string>
+     */
+    private function filterAllowed(array $ids, array $allIndividuals, ?array $allowedMap): array
+    {
+        $result = [];
+        foreach ($ids as $id) {
+            if (isset($allIndividuals[$id]) && ($allowedMap === null || isset($allowedMap[$id]))) {
+                $result[] = $id;
+            }
+        }
+
+        return array_values(array_unique($result));
+    }
+
+    private function getStepLabel(string $edgeType, string $sex): string
+    {
+        return match ($edgeType) {
+            'spouse' => $this->gendered($sex, 'Husband', 'Wife', 'Spouse'),
+            'parent' => $this->gendered($sex, 'Father', 'Mother', 'Parent'),
+            'child' => $this->gendered($sex, 'Son', 'Daughter', 'Child'),
+            default => 'Relative',
+        };
+    }
+
+    private function gendered(string $sex, string $male, string $female, string $neutral): string
+    {
+        return match (strtoupper($sex)) {
+            'M' => $male,
+            'F' => $female,
+            default => $neutral,
+        };
+    }
+
+    private function greatPrefix(int $count): string
+    {
+        return match ($count) {
+            1 => 'Great-',
+            2 => '2nd Great-',
+            3 => '3rd Great-',
+            default => $count.'th Great-',
+        };
+    }
+
+    private function ordinal(int $number): string
+    {
+        return match ($number) {
+            1 => 'First',
+            2 => 'Second',
+            3 => 'Third',
+            4 => 'Fourth',
+            5 => 'Fifth',
+            6 => 'Sixth',
+            7 => 'Seventh',
+            8 => 'Eighth',
+            9 => 'Ninth',
+            10 => 'Tenth',
+            default => $number.$this->ordinalSuffix($number),
+        };
+    }
+
+    private function ordinalSuffix(int $number): string
+    {
+        $mod100 = $number % 100;
+        if ($mod100 >= 11 && $mod100 <= 13) {
+            return 'th';
+        }
+
+        return match ($number % 10) {
+            1 => 'st',
+            2 => 'nd',
+            3 => 'rd',
+            default => 'th',
+        };
+    }
+
+    private function removedText(int $removed): string
+    {
+        return match ($removed) {
+            0 => '',
+            1 => ' Once Removed',
+            2 => ' Twice Removed',
+            3 => ' Thrice Removed',
+            default => " {$removed} Times Removed",
+        };
+    }
+}

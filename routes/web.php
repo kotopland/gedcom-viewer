@@ -50,6 +50,7 @@ Route::middleware(['auth', 'superuser.verified'])->group(function () {
         Route::post('/person/{id}/contribution', [GedcomController::class, 'submitContribution'])->name('gedcom.api.person.contribution');
         Route::get('/tree/{id}', [GedcomController::class, 'tree'])->name('gedcom.api.tree');
         Route::get('/lineage/{id}', [GedcomController::class, 'lineage'])->name('gedcom.api.lineage');
+        Route::get('/relationship', [GedcomController::class, 'relationship'])->name('gedcom.api.relationship');
         Route::get('/media', [GedcomController::class, 'media'])->name('gedcom.api.media');
     });
 

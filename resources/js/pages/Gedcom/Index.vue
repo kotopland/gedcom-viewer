@@ -6,6 +6,7 @@ import {
     FileText,
     FolderArchive,
     GitBranch,
+    GitFork,
     Image as ImageIcon,
     LogOut,
     Menu,
@@ -26,6 +27,7 @@ import GedcomHeritageView from '@/components/Gedcom/GedcomHeritageView.vue';
 import GedcomLineageView from '@/components/Gedcom/GedcomLineageView.vue';
 import GedcomMediaGallery from '@/components/Gedcom/GedcomMediaGallery.vue';
 import GedcomPersonModal from '@/components/Gedcom/GedcomPersonModal.vue';
+import GedcomRelationshipView from '@/components/Gedcom/GedcomRelationshipView.vue';
 import GedcomStatsView from '@/components/Gedcom/GedcomStatsView.vue';
 import GedcomTextView from '@/components/Gedcom/GedcomTextView.vue';
 import GedcomTreeView from '@/components/Gedcom/GedcomTreeView.vue';
@@ -41,7 +43,8 @@ type TabType =
     | 'media'
     | 'text'
     | 'stats'
-    | 'lineage';
+    | 'lineage'
+    | 'relationship';
 const validTabs: TabType[] = [
     'directory',
     'tree',
@@ -51,6 +54,7 @@ const validTabs: TabType[] = [
     'text',
     'stats',
     'lineage',
+    'relationship',
 ];
 
 const props = defineProps<{
@@ -192,7 +196,8 @@ const switchTab = (
         | 'directory'
         | 'media'
         | 'stats'
-        | 'lineage',
+        | 'lineage'
+        | 'relationship',
 ) => {
     activeTab.value = tab;
     showReportsModal.value = false;
@@ -262,6 +267,18 @@ const switchTab = (
                     >
                         <GitBranch class="h-4 w-4" />
                         <span>Family Tree</span>
+                    </button>
+                    <button
+                        @click="activeTab = 'relationship'"
+                        class="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 transition-colors sm:px-4"
+                        :class="
+                            activeTab === 'relationship'
+                                ? 'bg-indigo-600 text-white shadow-md'
+                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                        "
+                    >
+                        <GitFork class="h-4 w-4" />
+                        <span>Relationship</span>
                     </button>
                     <button
                         @click="activeTab = 'directory'"
@@ -426,6 +443,25 @@ const switchTab = (
                         <div class="flex items-center gap-3">
                             <GitBranch class="h-4 w-4 text-indigo-400" />
                             <span>Family Tree</span>
+                        </div>
+                        <ChevronRight class="h-4 w-4 opacity-50" />
+                    </button>
+
+                    <button
+                        @click="
+                            activeTab = 'relationship';
+                            isMobileMenuOpen = false;
+                        "
+                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
+                        :class="
+                            activeTab === 'relationship'
+                                ? 'bg-indigo-600 text-white shadow-md'
+                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                        "
+                    >
+                        <div class="flex items-center gap-3">
+                            <GitFork class="h-4 w-4 text-emerald-400" />
+                            <span>Relationship Finder</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -633,6 +669,13 @@ const switchTab = (
                     @change-root="changeRootPerson"
                 />
 
+                <!-- Two-Person Relationship Finder View -->
+                <GedcomRelationshipView
+                    v-else-if="activeTab === 'relationship'"
+                    :root-person-id="currentRootPersonId"
+                    @select-person="selectPerson"
+                />
+
                 <!-- Permission-Scoped Statistics & Demographics Page -->
                 <GedcomStatsView
                     v-else-if="activeTab === 'stats'"
@@ -810,6 +853,36 @@ const switchTab = (
                             >
                                 Complete Ahnentafel list of all direct ancestors
                                 across all recorded generations.
+                            </p>
+                        </div>
+                    </button>
+
+                    <!-- Relationship Finder Card -->
+                    <button
+                        @click="switchTab('relationship')"
+                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
+                        :class="
+                            activeTab === 'relationship'
+                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
+                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
+                        "
+                    >
+                        <div
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md transition-transform group-hover:scale-105"
+                        >
+                            <GitFork class="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h3
+                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
+                            >
+                                Relationship Finder
+                            </h3>
+                            <p
+                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
+                            >
+                                Pick any two people to see how they are related
+                                with an illustrated lineage diagram.
                             </p>
                         </div>
                     </button>

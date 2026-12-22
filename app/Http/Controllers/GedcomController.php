@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\PersonContributionSubmittedMail;
 use App\Models\User;
 use App\Services\GedcomParserService;
+use App\Services\GedcomRelationshipService;
 use App\Services\LineagePermissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -1648,5 +1649,40 @@ class GedcomController extends Controller
             'generations' => array_values($ancestorsByGen),
             'all_ancestors' => $allAncestorsList,
         ]);
+    }
+
+    public function relationship(
+        Request $request,
+        GedcomParserService $parser,
+        LineagePermissionService $lineageService,
+        GedcomRelationshipService $relationshipService
+    ): JsonResponse {
+        $rawA = trim((string) $request->query('a', ''));
+        $rawB = trim((string) $request->query('b', ''));
+
+        if ($rawA === '' || $rawB === '') {
+            return response()->json(['error' => 'Please select two people to compare.'], 422);
+        }
+
+        $data = $parser->getOrParseData();
+        $individuals = $data['individuals'];
+
+        $allowedIds = $lineageService->getAllowedPersonIds($request->user(), $individuals);
+        $allowedMap = $allowedIds !== null ? array_flip($allowedIds) : null;
+
+        $idA = isset($individuals[$rawA]) ? $rawA : trim($rawA, '@');
+        $idB = isset($individuals[$rawB]) ? $rawB : trim($rawB, '@');
+
+        if (! isset($individuals[$idA]) || ($allowedMap !== null && ! isset($allowedMap[$idA]))) {
+            return response()->json(['error' => 'First person not found or access denied.'], 404);
+        }
+
+        if (! isset($individuals[$idB]) || ($allowedMap !== null && ! isset($allowedMap[$idB]))) {
+            return response()->json(['error' => 'Second person not found or access denied.'], 404);
+        }
+
+        return response()->json(
+            $relationshipService->findRelationship($idA, $idB, $individuals, $allowedMap)
+        );
     }
 }
