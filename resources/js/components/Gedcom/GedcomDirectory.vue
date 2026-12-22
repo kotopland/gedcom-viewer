@@ -13,6 +13,10 @@ import {
 } from '@lucide/vue';
 import { onMounted, ref, watch } from 'vue';
 
+import { useLocale } from '@/composables/useLocale';
+
+const { t, genderLabel } = useLocale();
+
 defineProps<{
     topSurnames?: Record<string, number>;
 }>();
@@ -132,7 +136,7 @@ onMounted(() => {
                         v-model="searchInput"
                         @input="onSearchInput"
                         type="text"
-                        placeholder="Search by first name, surname, birthplace..."
+                        :placeholder="t('dir.search_placeholder')"
                         class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/50 focus:outline-hidden dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-white"
                     />
                 </div>
@@ -144,7 +148,7 @@ onMounted(() => {
                         v-model="surnameFilter"
                         class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-700 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
-                        <option value="">All Surnames</option>
+                        <option value="">{{ t('common.all') }}</option>
                         <option
                             v-for="(count, name) in topSurnames"
                             :key="name"
@@ -159,9 +163,9 @@ onMounted(() => {
                         v-model="genderFilter"
                         class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-700 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
-                        <option value="">All Genders</option>
-                        <option value="M">Male</option>
-                        <option value="F">Female</option>
+                        <option value="">{{ t('dir.all_genders') }}</option>
+                        <option value="M">{{ t('common.male') }}</option>
+                        <option value="F">{{ t('common.female') }}</option>
                     </select>
 
                     <!-- Has Media Toggle -->
@@ -173,7 +177,7 @@ onMounted(() => {
                             v-model="mediaFilter"
                             class="rounded-sm border-slate-300 text-indigo-600 focus:ring-indigo-500"
                         />
-                        Has Media Only
+                        {{ t('dir.with_media_only') }}
                     </label>
 
                     <!-- View Switcher -->
@@ -188,7 +192,7 @@ onMounted(() => {
                                     ? 'bg-white text-indigo-600 shadow-2xs dark:bg-slate-700 dark:text-indigo-400'
                                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
                             "
-                            title="Grid View"
+                            :title="t('dir.grid_view')"
                         >
                             <LayoutGrid class="h-4 w-4" />
                         </button>
@@ -200,7 +204,7 @@ onMounted(() => {
                                     ? 'bg-white text-indigo-600 shadow-2xs dark:bg-slate-700 dark:text-indigo-400'
                                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
                             "
-                            title="List View"
+                            :title="t('dir.list_view')"
                         >
                             <List class="h-4 w-4" />
                         </button>
@@ -210,7 +214,7 @@ onMounted(() => {
                     <button
                         @click="resetFilters"
                         class="p-2 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"
-                        title="Reset Filters"
+                        :title="t('common.reset_filters')"
                     >
                         <RefreshCw class="h-4 w-4" />
                     </button>
@@ -222,11 +226,19 @@ onMounted(() => {
         <div
             class="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400"
         >
-            <span
-                >Showing {{ people.length }} of
-                {{ meta.total }} individuals</span
-            >
-            <span>Page {{ meta.page }} of {{ meta.last_page }}</span>
+            <span>{{
+                t('common.showing_range', {
+                    from:
+                        people.length > 0
+                            ? (meta.page - 1) * meta.limit + 1
+                            : 0,
+                    to: (meta.page - 1) * meta.limit + people.length,
+                    total: meta.total,
+                })
+            }}</span>
+            <span>{{
+                t('common.page_of', { page: meta.page, last: meta.last_page })
+            }}</span>
         </div>
 
         <!-- Loading State -->
@@ -250,16 +262,16 @@ onMounted(() => {
                 class="mx-auto mb-3 h-12 w-12 text-slate-300 dark:text-slate-600"
             />
             <h3 class="text-base font-semibold text-slate-900 dark:text-white">
-                No individuals found
+                {{ t('dir.no_results') }}
             </h3>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Try adjusting your search keywords or active filters.
+                {{ t('dir.no_results_desc') }}
             </p>
             <button
                 @click="resetFilters"
                 class="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
             >
-                Reset Filters
+                {{ t('common.reset_filters') }}
             </button>
         </div>
 
@@ -307,7 +319,9 @@ onMounted(() => {
                             />
                             <span
                                 >{{ person.birth_year || '?' }} –
-                                {{ person.death_year || 'Present' }}</span
+                                {{
+                                    person.death_year || t('common.present')
+                                }}</span
                             >
                         </p>
 
@@ -336,13 +350,7 @@ onMounted(() => {
                                   : 'bg-slate-500/10 text-slate-500'
                         "
                     >
-                        {{
-                            person.sex === 'M'
-                                ? 'Male'
-                                : person.sex === 'F'
-                                  ? 'Female'
-                                  : 'Unknown'
-                        }}
+                        {{ genderLabel(person.sex) }}
                     </span>
 
                     <span
@@ -393,7 +401,7 @@ onMounted(() => {
                         </div>
                         <div class="text-xs text-slate-500 dark:text-slate-400">
                             {{ person.birth_year || '?' }} –
-                            {{ person.death_year || 'Present' }}
+                            {{ person.death_year || t('common.present') }}
                         </div>
                     </div>
                 </div>
@@ -431,7 +439,12 @@ onMounted(() => {
             <span
                 class="px-3 text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-                Page {{ meta.page }} of {{ meta.last_page }}
+                {{
+                    t('common.page_of', {
+                        page: meta.page,
+                        last: meta.last_page,
+                    })
+                }}
             </span>
             <button
                 @click="fetchPeople(meta.page + 1)"

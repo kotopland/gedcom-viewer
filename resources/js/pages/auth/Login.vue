@@ -3,6 +3,7 @@ import { Form, Head, useForm } from '@inertiajs/vue3';
 import { Key, Mail, ShieldCheck } from '@lucide/vue';
 import { ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -14,6 +15,9 @@ import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
 
 defineOptions({
     layout: {
@@ -45,9 +49,12 @@ const sendMagicLink = () => {
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head :title="t('auth.sign_in')" />
 
     <div class="space-y-6">
+        <div class="flex justify-end">
+            <LocaleSwitcher />
+        </div>
         <!-- Status Flash Banner -->
         <div
             v-if="status"
@@ -71,7 +78,7 @@ const sendMagicLink = () => {
                 "
             >
                 <Mail class="h-4 w-4" />
-                <span>Magic Link Login</span>
+                <span>{{ t('auth.send_magic_link') }}</span>
             </button>
             <button
                 type="button"

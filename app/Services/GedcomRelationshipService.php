@@ -4,6 +4,13 @@ namespace App\Services;
 
 class GedcomRelationshipService
 {
+    private string $locale = 'en';
+
+    private function isNb(): bool
+    {
+        return str_starts_with(strtolower($this->locale), 'nb') || str_starts_with(strtolower($this->locale), 'no');
+    }
+
     /**
      * Find and describe the relationship between two individuals.
      *
@@ -11,8 +18,9 @@ class GedcomRelationshipService
      * @param  array<array-key, int|bool>|null  $allowedMap
      * @return array<string, mixed>
      */
-    public function findRelationship(string $idA, string $idB, array $allIndividuals, ?array $allowedMap = null): array
+    public function findRelationship(string $idA, string $idB, array $allIndividuals, ?array $allowedMap = null, ?string $locale = null): array
     {
+        $this->locale = $locale ?? app()->getLocale();
         $personA = $allIndividuals[$idA];
         $personB = $allIndividuals[$idB];
 
@@ -22,12 +30,18 @@ class GedcomRelationshipService
                 'type' => 'self',
                 'is_blood' => true,
                 'is_half' => false,
-                'title' => 'Same Person',
-                'a_to_b' => sprintf('%s is the same person as %s.', $personA['name'], $personB['name']),
-                'b_to_a' => sprintf('%s is the same person as %s.', $personB['name'], $personA['name']),
-                'a_relation_label' => 'Self',
-                'b_relation_label' => 'Self',
-                'description' => sprintf('You selected %s for both people.', $personA['name']),
+                'title' => $this->isNb() ? 'Samme person' : 'Same Person',
+                'a_to_b' => $this->isNb()
+                    ? sprintf('%s er samme person som %s.', $personA['name'], $personB['name'])
+                    : sprintf('%s is the same person as %s.', $personA['name'], $personB['name']),
+                'b_to_a' => $this->isNb()
+                    ? sprintf('%s er samme person som %s.', $personB['name'], $personA['name'])
+                    : sprintf('%s is the same person as %s.', $personB['name'], $personA['name']),
+                'a_relation_label' => $this->isNb() ? 'Seg selv' : 'Self',
+                'b_relation_label' => $this->isNb() ? 'Seg selv' : 'Self',
+                'description' => $this->isNb()
+                    ? sprintf('Du valgte %s for begge personer.', $personA['name'])
+                    : sprintf('You selected %s for both people.', $personA['name']),
                 'distance' => 0,
                 'depth_a' => 0,
                 'depth_b' => 0,
@@ -66,16 +80,26 @@ class GedcomRelationshipService
             'type' => 'unrelated',
             'is_blood' => false,
             'is_half' => false,
-            'title' => 'No Direct Connection Found',
-            'a_to_b' => sprintf('No family connection was found between %s and %s.', $personA['name'], $personB['name']),
-            'b_to_a' => sprintf('No family connection was found between %s and %s.', $personB['name'], $personA['name']),
-            'a_relation_label' => 'Unrelated',
-            'b_relation_label' => 'Unrelated',
-            'description' => sprintf(
-                'We could not find a shared ancestor or marriage path connecting %s and %s in the visible family tree.',
-                $personA['name'],
-                $personB['name']
-            ),
+            'title' => $this->isNb() ? 'Ingen direkte forbindelse funnet' : 'No Direct Connection Found',
+            'a_to_b' => $this->isNb()
+                ? sprintf('Ingen familieforbindelse ble funnet mellom %s og %s.', $personA['name'], $personB['name'])
+                : sprintf('No family connection was found between %s and %s.', $personA['name'], $personB['name']),
+            'b_to_a' => $this->isNb()
+                ? sprintf('Ingen familieforbindelse ble funnet mellom %s og %s.', $personB['name'], $personA['name'])
+                : sprintf('No family connection was found between %s and %s.', $personB['name'], $personA['name']),
+            'a_relation_label' => $this->isNb() ? 'Ikke i slekt' : 'Unrelated',
+            'b_relation_label' => $this->isNb() ? 'Ikke i slekt' : 'Unrelated',
+            'description' => $this->isNb()
+                ? sprintf(
+                    'Vi fant ingen felles ane eller ekteskapsforbindelse som knytter %s og %s i det synlige slektstreet.',
+                    $personA['name'],
+                    $personB['name']
+                )
+                : sprintf(
+                    'We could not find a shared ancestor or marriage path connecting %s and %s in the visible family tree.',
+                    $personA['name'],
+                    $personB['name']
+                ),
             'distance' => null,
             'depth_a' => null,
             'depth_b' => null,
@@ -210,8 +234,12 @@ class GedcomRelationshipService
             'is_half' => $isHalf,
             'title' => $title,
             'simple_summary' => $simple['summary'] ?? null,
-            'a_to_b' => sprintf('%s is %s’s %s.', $personA['name'], $personB['name'], strtolower($labelAForB)),
-            'b_to_a' => sprintf('%s is %s’s %s.', $personB['name'], $personA['name'], strtolower($labelBForA)),
+            'a_to_b' => $this->isNb()
+                ? sprintf('%s er %s sin %s.', $personA['name'], $personB['name'], mb_strtolower($labelAForB))
+                : sprintf('%s is %s’s %s.', $personA['name'], $personB['name'], strtolower($labelAForB)),
+            'b_to_a' => $this->isNb()
+                ? sprintf('%s er %s sin %s.', $personB['name'], $personA['name'], mb_strtolower($labelBForA))
+                : sprintf('%s is %s’s %s.', $personB['name'], $personA['name'], strtolower($labelBForA)),
             'a_to_b_simple' => $simple['a_to_b_simple'] ?? null,
             'b_to_a_simple' => $simple['b_to_a_simple'] ?? null,
             'a_relation_label' => $labelAForB,
@@ -346,12 +374,9 @@ class GedcomRelationshipService
                     'relation_from_prev' => $relLabel,
                     'edge_type' => $edgeType,
                 ];
-                $lineageText[] = sprintf(
-                    '%s is the %s of %s',
-                    $ind['name'],
-                    strtolower($relLabel),
-                    $prevInd['name']
-                );
+                $lineageText[] = $this->isNb()
+                    ? sprintf('%s er %s av %s', $ind['name'], mb_strtolower($relLabel), $prevInd['name'])
+                    : sprintf('%s is the %s of %s', $ind['name'], strtolower($relLabel), $prevInd['name']);
             }
         }
 
@@ -368,8 +393,12 @@ class GedcomRelationshipService
             'is_blood' => false,
             'is_half' => false,
             'title' => $title,
-            'a_to_b' => sprintf('%s is %s’s %s.', $personA['name'], $personB['name'], strtolower($labelAForB)),
-            'b_to_a' => sprintf('%s is %s’s %s.', $personB['name'], $personA['name'], strtolower($labelBForA)),
+            'a_to_b' => $this->isNb()
+                ? sprintf('%s er %s sin %s.', $personA['name'], $personB['name'], mb_strtolower($labelAForB))
+                : sprintf('%s is %s’s %s.', $personA['name'], $personB['name'], strtolower($labelAForB)),
+            'b_to_a' => $this->isNb()
+                ? sprintf('%s er %s sin %s.', $personB['name'], $personA['name'], mb_strtolower($labelBForA))
+                : sprintf('%s is %s’s %s.', $personB['name'], $personA['name'], strtolower($labelBForA)),
             'a_relation_label' => $labelAForB,
             'b_relation_label' => $labelBForA,
             'description' => $description,
@@ -412,7 +441,67 @@ class GedcomRelationshipService
         $pattern = implode('->', $foundEdges);
 
         // Exact common marriage / in-law / step patterns
-        $exact = match ($pattern) {
+        $exact = $this->isNb()
+            ? match ($pattern) {
+                'spouse' => [
+                    'Ektefeller',
+                    $this->gendered($sexA, 'Ektemann', 'Hustru', 'Ektefelle'),
+                    $this->gendered($sexB, 'Ektemann', 'Hustru', 'Ektefelle'),
+                    'spouse',
+                    sprintf('%s og %s er ektefeller.', $personA['name'], $personB['name']),
+                ],
+                'spouse->parent' => [
+                    'Svigerbarn og svigerforelder',
+                    $this->gendered($sexA, 'Svigersønn', 'Svigerdatter', 'Svigerbarn'),
+                    $this->gendered($sexB, 'Svigerfar', 'Svigermor', 'Svigerforelder'),
+                    'marriage',
+                    sprintf('Ingen blodslinje, men %s er gift med barnet til %s.', $personA['name'], $personB['name']),
+                ],
+                'child->spouse' => [
+                    'Svigerforelder og svigerbarn',
+                    $this->gendered($sexA, 'Svigerfar', 'Svigermor', 'Svigerforelder'),
+                    $this->gendered($sexB, 'Svigersønn', 'Svigerdatter', 'Svigerbarn'),
+                    'marriage',
+                    sprintf('Ingen blodslinje, men %s er gift med barnet til %s.', $personB['name'], $personA['name']),
+                ],
+                'spouse->parent->child', 'parent->child->spouse' => [
+                    'Svogre / svigerinner',
+                    $this->gendered($sexA, 'Svoger', 'Svigerinne', 'Svoger/svigerinne'),
+                    $this->gendered($sexB, 'Svoger', 'Svigerinne', 'Svoger/svigerinne'),
+                    'marriage',
+                    sprintf('Ingen blodslinje, men %s og %s er svoger/svigerinne gjennom ekteskap.', $personA['name'], $personB['name']),
+                ],
+                'parent->spouse' => [
+                    'Stebarn og steforelder',
+                    $this->gendered($sexA, 'Stesønn', 'Stedatter', 'Stebarn'),
+                    $this->gendered($sexB, 'Stefar', 'Stemor', 'Steforelder'),
+                    'marriage',
+                    sprintf('Ingen blodslinje, men %s er gift med forelderen til %s.', $personB['name'], $personA['name']),
+                ],
+                'spouse->child' => [
+                    'Steforelder og stebarn',
+                    $this->gendered($sexA, 'Stefar', 'Stemor', 'Steforelder'),
+                    $this->gendered($sexB, 'Stesønn', 'Stedatter', 'Stebarn'),
+                    'marriage',
+                    sprintf('Ingen blodslinje, men %s er gift med forelderen til %s.', $personA['name'], $personB['name']),
+                ],
+                'parent->spouse->child' => [
+                    'Stesøsken',
+                    $this->gendered($sexA, 'Stebror', 'Stesøster', 'Stesøsken'),
+                    $this->gendered($sexB, 'Stebror', 'Stesøster', 'Stesøsken'),
+                    'marriage',
+                    sprintf('Ingen blodslinje, men %s og %s er stesøsken gjennom foreldrenes ekteskap.', $personA['name'], $personB['name']),
+                ],
+                'child->spouse->parent' => [
+                    'Medsvigerforeldre',
+                    'Medsvigerforelder',
+                    'Medsvigerforelder',
+                    'marriage',
+                    sprintf('Ingen blodslinje, men barnet til %s er gift med barnet til %s.', $personA['name'], $personB['name']),
+                ],
+                default => null,
+            }
+            : match ($pattern) {
             'spouse' => [
                 'Spouses',
                 $this->gendered($sexA, 'Husband', 'Wife', 'Spouse'),
@@ -483,21 +572,33 @@ class GedcomRelationshipService
             if ($relBlood !== null) {
                 $relPerson = $allIndividuals[$relId];
                 $bRole = $this->marriedInLabel($relBlood['b_relation_label'], $sexB);
-                $spouseWord = strtolower($this->gendered($sexB, 'Husband', 'Wife', 'Spouse'));
-                $aSpouseRole = sprintf('%s’s %s', $spouseWord, strtolower($relBlood['a_relation_label']));
+                $spouseWord = $this->isNb()
+                    ? mb_strtolower($this->gendered($sexB, 'Ektemann', 'Hustru', 'Ektefelle'))
+                    : strtolower($this->gendered($sexB, 'Husband', 'Wife', 'Spouse'));
+                $aSpouseRole = $this->isNb()
+                    ? sprintf('%s sin %s', $spouseWord, mb_strtolower($relBlood['a_relation_label']))
+                    : sprintf('%s’s %s', $spouseWord, strtolower($relBlood['a_relation_label']));
 
                 return [
                     $bRole,
                     ucfirst($aSpouseRole),
                     $bRole,
                     'marriage',
-                    sprintf(
-                        'No blood line, but %s is married to %s (%s’s %s).',
-                        $personB['name'],
-                        $relPerson['name'],
-                        $personA['name'],
-                        strtolower($relBlood['b_relation_label'])
-                    ),
+                    $this->isNb()
+                        ? sprintf(
+                            'Ingen blodslinje, men %s er gift med %s (%s sin %s).',
+                            $personB['name'],
+                            $relPerson['name'],
+                            $personA['name'],
+                            mb_strtolower($relBlood['b_relation_label'])
+                        )
+                        : sprintf(
+                            'No blood line, but %s is married to %s (%s’s %s).',
+                            $personB['name'],
+                            $relPerson['name'],
+                            $personA['name'],
+                            strtolower($relBlood['b_relation_label'])
+                        ),
                 ];
             }
         }
@@ -509,21 +610,33 @@ class GedcomRelationshipService
             if ($relBlood !== null) {
                 $relPerson = $allIndividuals[$relId];
                 $aRole = $this->marriedInLabel($relBlood['a_relation_label'], $sexA);
-                $spouseWord = strtolower($this->gendered($sexA, 'Husband', 'Wife', 'Spouse'));
-                $bSpouseRole = sprintf('%s’s %s', $spouseWord, strtolower($relBlood['b_relation_label']));
+                $spouseWord = $this->isNb()
+                    ? mb_strtolower($this->gendered($sexA, 'Ektemann', 'Hustru', 'Ektefelle'))
+                    : strtolower($this->gendered($sexA, 'Husband', 'Wife', 'Spouse'));
+                $bSpouseRole = $this->isNb()
+                    ? sprintf('%s sin %s', $spouseWord, mb_strtolower($relBlood['b_relation_label']))
+                    : sprintf('%s’s %s', $spouseWord, strtolower($relBlood['b_relation_label']));
 
                 return [
                     $aRole,
                     $aRole,
                     ucfirst($bSpouseRole),
                     'marriage',
-                    sprintf(
-                        'No blood line, but %s is married to %s (%s’s %s).',
-                        $personA['name'],
-                        $relPerson['name'],
-                        $personB['name'],
-                        strtolower($relBlood['a_relation_label'])
-                    ),
+                    $this->isNb()
+                        ? sprintf(
+                            'Ingen blodslinje, men %s er gift med %s (%s sin %s).',
+                            $personA['name'],
+                            $relPerson['name'],
+                            $personB['name'],
+                            mb_strtolower($relBlood['a_relation_label'])
+                        )
+                        : sprintf(
+                            'No blood line, but %s is married to %s (%s’s %s).',
+                            $personA['name'],
+                            $relPerson['name'],
+                            $personB['name'],
+                            strtolower($relBlood['a_relation_label'])
+                        ),
                 ];
             }
         }
@@ -539,36 +652,64 @@ class GedcomRelationshipService
             $spBId = $foundPath[$steps - 1];
             $relBlood = $this->findBloodRelationship($spAId, $spBId, $allIndividuals, $allowedMap);
             if ($relBlood !== null) {
-                return [
-                    sprintf('Connected by Marriage (%s)', $relBlood['title']),
-                    sprintf('Spouse of %s', $relBlood['a_relation_label']),
-                    sprintf('Spouse of %s', $relBlood['b_relation_label']),
-                    'marriage',
-                    sprintf(
-                        'No blood line, but %s’s spouse (%s) and %s’s spouse (%s) are %s.',
-                        $personA['name'],
-                        $allIndividuals[$spAId]['name'],
-                        $personB['name'],
-                        $allIndividuals[$spBId]['name'],
-                        strtolower($relBlood['title'])
-                    ),
-                ];
+                return $this->isNb()
+                    ? [
+                        sprintf('Tilknyttet gjennom ekteskap (%s)', $relBlood['title']),
+                        sprintf('Ektefelle av %s', $relBlood['a_relation_label']),
+                        sprintf('Ektefelle av %s', $relBlood['b_relation_label']),
+                        'marriage',
+                        sprintf(
+                            'Ingen blodslinje, men ektefellen til %s (%s) og ektefellen til %s (%s) er %s.',
+                            $personA['name'],
+                            $allIndividuals[$spAId]['name'],
+                            $personB['name'],
+                            $allIndividuals[$spBId]['name'],
+                            mb_strtolower($relBlood['title'])
+                        ),
+                    ]
+                    : [
+                        sprintf('Connected by Marriage (%s)', $relBlood['title']),
+                        sprintf('Spouse of %s', $relBlood['a_relation_label']),
+                        sprintf('Spouse of %s', $relBlood['b_relation_label']),
+                        'marriage',
+                        sprintf(
+                            'No blood line, but %s’s spouse (%s) and %s’s spouse (%s) are %s.',
+                            $personA['name'],
+                            $allIndividuals[$spAId]['name'],
+                            $personB['name'],
+                            $allIndividuals[$spBId]['name'],
+                            strtolower($relBlood['title'])
+                        ),
+                    ];
             }
         }
 
-        return [
-            'Connected by Marriage',
-            'Relative by Marriage',
-            'Relative by Marriage',
-            'marriage',
-            sprintf(
-                'No blood line, but %s and %s are connected by marriage through %d %s in the family tree.',
-                $personA['name'],
-                $personB['name'],
-                $steps,
-                $steps === 1 ? 'step' : 'steps'
-            ),
-        ];
+        return $this->isNb()
+            ? [
+                'Tilknyttet gjennom ekteskap',
+                'Inngift slektning',
+                'Inngift slektning',
+                'marriage',
+                sprintf(
+                    'Ingen blodslinje, men %s og %s er tilknyttet gjennom ekteskap via %d ledd i slektstreet.',
+                    $personA['name'],
+                    $personB['name'],
+                    $steps
+                ),
+            ]
+            : [
+                'Connected by Marriage',
+                'Relative by Marriage',
+                'Relative by Marriage',
+                'marriage',
+                sprintf(
+                    'No blood line, but %s and %s are connected by marriage through %d %s in the family tree.',
+                    $personA['name'],
+                    $personB['name'],
+                    $steps,
+                    $steps === 1 ? 'step' : 'steps'
+                ),
+            ];
     }
 
     /**
@@ -576,6 +717,17 @@ class GedcomRelationshipService
      */
     private function marriedInLabel(string $bloodLabel, string $sex): string
     {
+        if ($this->isNb()) {
+            return match ($bloodLabel) {
+                'Onkel', 'Tante', 'Tante/onkel' => $this->gendered($sex, 'Onkel ved ekteskap', 'Tante ved ekteskap', 'Tante/onkel ved ekteskap'),
+                'Nevø', 'Niese', 'Niese/nevø' => $this->gendered($sex, 'Nevø ved ekteskap', 'Niese ved ekteskap', 'Niese/nevø ved ekteskap'),
+                'Bror', 'Søster', 'Søsken' => $this->gendered($sex, 'Svoger', 'Svigerinne', 'Svoger/svigerinne'),
+                'Far', 'Mor', 'Forelder' => $this->gendered($sex, 'Stefar', 'Stemor', 'Steforelder'),
+                'Sønn', 'Datter', 'Barn' => $this->gendered($sex, 'Svigersønn', 'Svigerdatter', 'Svigerbarn'),
+                default => "{$bloodLabel} ved ekteskap",
+            };
+        }
+
         return match ($bloodLabel) {
             'Uncle', 'Aunt', 'Aunt/Uncle' => $this->gendered($sex, 'Uncle by Marriage', 'Aunt by Marriage', 'Aunt/Uncle by Marriage'),
             'Nephew', 'Niece', 'Niece/Nephew' => $this->gendered($sex, 'Nephew by Marriage', 'Niece by Marriage', 'Niece/Nephew by Marriage'),
@@ -591,6 +743,10 @@ class GedcomRelationshipService
      */
     private function getBloodLabel(int $dX, int $dY, string $sexX, bool $isHalf): string
     {
+        if ($this->isNb()) {
+            return $this->getBloodLabelNb($dX, $dY, $sexX, $isHalf);
+        }
+
         $halfPrefix = $isHalf ? 'Half-' : '';
 
         // Direct ancestor of Y
@@ -650,6 +806,10 @@ class GedcomRelationshipService
      */
     private function getBloodSummaryTitle(int $dA, int $dB, string $sexA, string $sexB, bool $isHalf): string
     {
+        if ($this->isNb()) {
+            return $this->getBloodSummaryTitleNb($dA, $dB, $sexA, $sexB, $isHalf);
+        }
+
         $halfPrefix = $isHalf ? 'Half ' : '';
 
         if ($dA === 0 || $dB === 0) {
@@ -697,7 +857,9 @@ class GedcomRelationshipService
             $branch[] = [
                 'person' => $this->formatPerson($ind),
                 'generation_from_ca' => $i,
-                'relation_from_prev' => $this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child'),
+                'relation_from_prev' => $this->isNb()
+                    ? $this->gendered($ind['sex'] ?? 'U', 'Sønn', 'Datter', 'Barn')
+                    : $this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child'),
                 'parent_name' => ($i === 1 && count($commonAncestorIds) > 1)
                     ? implode(' & ', array_map(fn (string $cid) => $allIndividuals[$cid]['name'], $commonAncestorIds))
                     : $prevInd['name'],
@@ -730,7 +892,9 @@ class GedcomRelationshipService
             } else {
                 $flat[] = [
                     'person' => $this->formatPerson($ind),
-                    'relation_from_prev' => $this->gendered($ind['sex'] ?? 'U', 'Father', 'Mother', 'Parent'),
+                    'relation_from_prev' => $this->isNb()
+                        ? $this->gendered($ind['sex'] ?? 'U', 'Far', 'Mor', 'Forelder')
+                        : $this->gendered($ind['sex'] ?? 'U', 'Father', 'Mother', 'Parent'),
                     'edge_type' => 'parent',
                 ];
             }
@@ -740,7 +904,9 @@ class GedcomRelationshipService
             $ind = $allIndividuals[$pathDownB[$i]];
             $flat[] = [
                 'person' => $this->formatPerson($ind),
-                'relation_from_prev' => $this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child'),
+                'relation_from_prev' => $this->isNb()
+                    ? $this->gendered($ind['sex'] ?? 'U', 'Sønn', 'Datter', 'Barn')
+                    : $this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child'),
                 'edge_type' => 'child',
             ];
         }
@@ -760,6 +926,24 @@ class GedcomRelationshipService
         $lines = [];
         $caNames = implode(' & ', array_map(fn (string $cid) => $allIndividuals[$cid]['name'], $commonAncestorIds));
 
+        $childLine = function (array $ind, string $prevName): string {
+            if ($this->isNb()) {
+                return sprintf(
+                    '%s er %s av %s',
+                    $ind['name'],
+                    mb_strtolower($this->gendered($ind['sex'] ?? 'U', 'Sønn', 'Datter', 'Barn')),
+                    $prevName
+                );
+            }
+
+            return sprintf(
+                '%s is the %s of %s',
+                $ind['name'],
+                strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
+                $prevName
+            );
+        };
+
         if ($dA === 0) {
             for ($i = 1; $i < count($pathDownB); $i++) {
                 $ind = $allIndividuals[$pathDownB[$i]];
@@ -767,12 +951,7 @@ class GedcomRelationshipService
                 $lines[] = [
                     'branch' => 'direct',
                     'person_id' => $ind['id'],
-                    'text' => sprintf(
-                        '%s is the %s of %s',
-                        $ind['name'],
-                        strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
-                        $prev['name']
-                    ),
+                    'text' => $childLine($ind, $prev['name']),
                 ];
             }
 
@@ -786,12 +965,7 @@ class GedcomRelationshipService
                 $lines[] = [
                     'branch' => 'direct',
                     'person_id' => $ind['id'],
-                    'text' => sprintf(
-                        '%s is the %s of %s',
-                        $ind['name'],
-                        strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
-                        $prev['name']
-                    ),
+                    'text' => $childLine($ind, $prev['name']),
                 ];
             }
 
@@ -804,12 +978,7 @@ class GedcomRelationshipService
             $lines[] = [
                 'branch' => 'a',
                 'person_id' => $ind['id'],
-                'text' => sprintf(
-                    '%s is the %s of %s',
-                    $ind['name'],
-                    strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
-                    $prevLabel
-                ),
+                'text' => $childLine($ind, $prevLabel),
             ];
         }
 
@@ -819,12 +988,7 @@ class GedcomRelationshipService
             $lines[] = [
                 'branch' => 'b',
                 'person_id' => $ind['id'],
-                'text' => sprintf(
-                    '%s is the %s of %s',
-                    $ind['name'],
-                    strtolower($this->gendered($ind['sex'] ?? 'U', 'Son', 'Daughter', 'Child')),
-                    $prevLabel
-                ),
+                'text' => $childLine($ind, $prevLabel),
             ];
         }
 
@@ -849,6 +1013,45 @@ class GedcomRelationshipService
         array $allIndividuals,
         bool $isHalf
     ): string {
+        if ($this->isNb()) {
+            if ($dA === 0) {
+                return sprintf(
+                    '%s er en direkte forfader av %s (%s %s imellom).',
+                    $personA['name'],
+                    $personB['name'],
+                    $dB,
+                    $dB === 1 ? 'generasjon' : 'generasjoner'
+                );
+            }
+
+            if ($dB === 0) {
+                return sprintf(
+                    '%s er en direkte etterkommer av %s (%s %s imellom).',
+                    $personA['name'],
+                    $personB['name'],
+                    $dA,
+                    $dA === 1 ? 'generasjon' : 'generasjoner'
+                );
+            }
+
+            $caNames = implode(' og ', array_map(fn (string $cid) => $allIndividuals[$cid]['name'], $commonAncestorIds));
+            $sharedWord = count($commonAncestorIds) > 1 ? 'deres felles aner' : 'deres felles ane';
+            if ($dA === 1 && $dB === 1) {
+                $sharedWord = count($commonAncestorIds) > 1 ? 'foreldrene deres' : ($isHalf ? 'deres felles forelder' : 'forelderen deres');
+            } elseif ($dA === 2 && $dB === 2) {
+                $sharedWord = count($commonAncestorIds) > 1 ? 'besteforeldrene deres' : 'besteforelderen deres';
+            }
+
+            return sprintf(
+                '%s og %s er %s gjennom %s, %s.',
+                $personA['name'],
+                $personB['name'],
+                mb_strtolower($title),
+                $sharedWord,
+                $caNames
+            );
+        }
+
         if ($dA === 0) {
             return sprintf(
                 '%s is a direct ancestor of %s (%s generation%s apart).',
@@ -960,12 +1163,130 @@ class GedcomRelationshipService
 
     private function getStepLabel(string $edgeType, string $sex): string
     {
+        if ($this->isNb()) {
+            return match ($edgeType) {
+                'spouse' => $this->gendered($sex, 'Ektemann', 'Hustru', 'Ektefelle'),
+                'parent' => $this->gendered($sex, 'Far', 'Mor', 'Forelder'),
+                'child' => $this->gendered($sex, 'Sønn', 'Datter', 'Barn'),
+                default => 'Slektning',
+            };
+        }
+
         return match ($edgeType) {
             'spouse' => $this->gendered($sex, 'Husband', 'Wife', 'Spouse'),
             'parent' => $this->gendered($sex, 'Father', 'Mother', 'Parent'),
             'child' => $this->gendered($sex, 'Son', 'Daughter', 'Child'),
             default => 'Relative',
         };
+    }
+
+    private function getBloodLabelNb(int $dX, int $dY, string $sexX, bool $isHalf): string
+    {
+        $halfPrefix = $isHalf ? 'Halv' : '';
+
+        if ($dX === 0) {
+            if ($dY === 1) {
+                return $this->gendered($sexX, 'Far', 'Mor', 'Forelder');
+            }
+            if ($dY === 2) {
+                return $this->gendered($sexX, 'Bestefar', 'Bestemor', 'Besteforelder');
+            }
+            if ($dY === 3) {
+                return $this->gendered($sexX, 'Oldefar', 'Oldemor', 'Oldeforelder');
+            }
+
+            $tipp = str_repeat('tipp-', $dY - 3);
+
+            return mb_strtoupper(mb_substr($tipp, 0, 1)).mb_substr($tipp, 1).$this->gendered($sexX, 'oldefar', 'oldemor', 'oldeforelder');
+        }
+
+        if ($dY === 0) {
+            if ($dX === 1) {
+                return $this->gendered($sexX, 'Sønn', 'Datter', 'Barn');
+            }
+            if ($dX === 2) {
+                return 'Barnebarn';
+            }
+            if ($dX === 3) {
+                return 'Oldebarn';
+            }
+
+            $tipp = str_repeat('tipp-', $dX - 3);
+
+            return mb_strtoupper(mb_substr($tipp, 0, 1)).mb_substr($tipp, 1).'oldebarn';
+        }
+
+        if ($dX === 1 && $dY === 1) {
+            return $isHalf
+                ? $this->gendered($sexX, 'Halvbror', 'Halvsøster', 'Halvsøsken')
+                : $this->gendered($sexX, 'Bror', 'Søster', 'Søsken');
+        }
+
+        if ($dX === 1 && $dY >= 2) {
+            $base = $dY === 2 ? $this->gendered($sexX, 'onkel', 'tante', 'tante/onkel') : str_repeat('grand-', $dY - 2).$this->gendered($sexX, 'onkel', 'tante', 'tante/onkel');
+
+            return $isHalf ? "Halv{$base}" : ucfirst($base);
+        }
+
+        if ($dX >= 2 && $dY === 1) {
+            $base = $dX === 2 ? $this->gendered($sexX, 'nevø', 'niese', 'niese/nevø') : str_repeat('grand-', $dX - 2).$this->gendered($sexX, 'nevø', 'niese', 'niese/nevø');
+
+            return $isHalf ? "Halv{$base}" : ucfirst($base);
+        }
+
+        $degree = min($dX, $dY) - 1;
+        $removed = abs($dX - $dY);
+        $cousinName = match ($degree) {
+            1 => 'søskenbarn',
+            2 => 'tremenning',
+            3 => 'firmenning',
+            4 => 'femmenning',
+            5 => 'seksmenning',
+            default => "{$degree}-menning",
+        };
+        $base = $isHalf ? "Halv{$cousinName}" : ucfirst($cousinName);
+
+        if ($removed === 0) {
+            return $base;
+        }
+
+        return sprintf('%s (%d %s forskjøvet)', $base, $removed, $removed === 1 ? 'ledd' : 'ledd');
+    }
+
+    private function getBloodSummaryTitleNb(int $dA, int $dB, string $sexA, string $sexB, bool $isHalf): string
+    {
+        if ($dA === 0 || $dB === 0) {
+            $labelA = $this->getBloodLabelNb($dA, $dB, $sexA, false);
+            $labelB = $this->getBloodLabelNb($dB, $dA, $sexB, false);
+
+            return $dA === 0 ? "{$labelA} og {$labelB}" : "{$labelB} og {$labelA}";
+        }
+
+        if ($dA === 1 && $dB === 1) {
+            return $isHalf ? 'Halvsøsken' : 'Søsken';
+        }
+
+        if ($dA === 1 || $dB === 1) {
+            $labelA = $this->getBloodLabelNb($dA, $dB, $sexA, $isHalf);
+            $labelB = $this->getBloodLabelNb($dB, $dA, $sexB, $isHalf);
+
+            return $dA === 1 ? "{$labelA} og {$labelB}" : "{$labelB} og {$labelA}";
+        }
+
+        $degree = min($dA, $dB) - 1;
+        $removed = abs($dA - $dB);
+        $base = match ($degree) {
+            1 => $isHalf ? 'Halvsøskenbarn' : 'Søskenbarn',
+            2 => $isHalf ? 'Halvtremenninger' : 'Tremenninger',
+            3 => $isHalf ? 'Halvfirmenninger' : 'Firmenninger',
+            default => ($isHalf ? 'Halv-' : '')."{$degree}-menninger",
+        };
+
+        if ($removed === 0) {
+            return $base;
+        }
+
+        return sprintf('%s (%d ledd forskjøvet)', $base, $removed);
     }
 
     private function gendered(string $sex, string $male, string $female, string $neutral): string
@@ -1029,6 +1350,45 @@ class GedcomRelationshipService
         $anchorRel = $this->naturalAncestorLabel($removed, $anchor['sex'] ?? 'U');
         $deeperRel = $this->naturalDescendantLabel($removed, $deeper['sex'] ?? 'U');
 
+        if ($this->isNb()) {
+            if ($minDepth === 1) {
+                $relWord = ($isHalf ? 'halv' : '').$this->gendered($shallower['sex'] ?? 'U', 'bror', 'søster', 'søsken');
+            } else {
+                $degree = $minDepth - 1;
+                $cWord = match ($degree) {
+                    1 => 'søskenbarn',
+                    2 => 'tremenning',
+                    3 => 'firmenning',
+                    default => "{$degree}-menning",
+                };
+                $relWord = ($isHalf ? 'halv' : '').$cWord;
+            }
+
+            $summary = ucfirst("{$relWord} til {$anchorRel}");
+            $shallowerToDeeper = sprintf(
+                '%s er %s til %s sin %s (%s).',
+                $shallower['name'],
+                $relWord,
+                $deeper['name'],
+                $anchorRel,
+                $anchor['name']
+            );
+            $deeperToShallower = sprintf(
+                '%s er %s til %s sitt %s (%s).',
+                $deeper['name'],
+                $deeperRel,
+                $shallower['name'],
+                $relWord,
+                $anchor['name']
+            );
+
+            return [
+                'summary' => $summary,
+                'a_to_b_simple' => $aIsDeeper ? $deeperToShallower : $shallowerToDeeper,
+                'b_to_a_simple' => $aIsDeeper ? $shallowerToDeeper : $deeperToShallower,
+            ];
+        }
+
         if ($minDepth === 1) {
             $relWord = ($isHalf ? 'half-' : '').$this->gendered($shallower['sex'] ?? 'U', 'brother', 'sister', 'sibling');
         } else {
@@ -1064,6 +1424,20 @@ class GedcomRelationshipService
 
     private function naturalAncestorLabel(int $generations, string $sex): string
     {
+        if ($this->isNb()) {
+            if ($generations === 1) {
+                return $this->gendered($sex, 'far', 'mor', 'forelder');
+            }
+            if ($generations === 2) {
+                return $this->gendered($sex, 'bestefar', 'bestemor', 'besteforelder');
+            }
+            if ($generations === 3) {
+                return $this->gendered($sex, 'oldefar', 'oldemor', 'oldeforelder');
+            }
+
+            return str_repeat('tipp-', $generations - 3).$this->gendered($sex, 'oldefar', 'oldemor', 'oldeforelder');
+        }
+
         if ($generations === 1) {
             return $this->gendered($sex, 'father', 'mother', 'parent');
         }
@@ -1075,6 +1449,20 @@ class GedcomRelationshipService
 
     private function naturalDescendantLabel(int $generations, string $sex): string
     {
+        if ($this->isNb()) {
+            if ($generations === 1) {
+                return $this->gendered($sex, 'sønn', 'datter', 'barn');
+            }
+            if ($generations === 2) {
+                return 'barnebarn';
+            }
+            if ($generations === 3) {
+                return 'oldebarn';
+            }
+
+            return str_repeat('tipp-', $generations - 3).'oldebarn';
+        }
+
         if ($generations === 1) {
             return $this->gendered($sex, 'son', 'daughter', 'child');
         }

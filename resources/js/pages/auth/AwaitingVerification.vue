@@ -8,8 +8,12 @@ import {
     ShieldAlert,
     UserCheck,
 } from '@lucide/vue';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { Button } from '@/components/ui/button';
+import { useLocale } from '@/composables/useLocale';
 import { logout } from '@/routes';
+
+const { t } = useLocale();
 
 defineOptions({
     layout: {
@@ -31,9 +35,12 @@ const checkStatus = () => {
 </script>
 
 <template>
-    <Head title="Waiting Room" />
+    <Head :title="t('auth.awaiting_title')" />
 
     <div class="space-y-6 text-slate-900 dark:text-slate-100">
+        <div class="flex justify-end">
+            <LocaleSwitcher />
+        </div>
         <!-- Top Status Banner -->
         <div
             class="flex flex-col items-center space-y-3 rounded-3xl border border-amber-500/20 bg-amber-500/10 p-4 text-center text-amber-600 dark:text-amber-400"
@@ -45,14 +52,12 @@ const checkStatus = () => {
             </div>
             <div>
                 <h2 class="text-base font-extrabold tracking-tight">
-                    Account Waiting Room
+                    {{ t('auth.awaiting_title') }}
                 </h2>
                 <p
                     class="mt-1 max-w-sm text-xs leading-relaxed text-slate-600 dark:text-slate-300"
                 >
-                    Welcome to the Topland Family Archive! Before full access to
-                    the family tree viewer is granted, an administrator must
-                    complete your account setup.
+                    {{ t('auth.awaiting_desc') }}
                 </p>
             </div>
         </div>

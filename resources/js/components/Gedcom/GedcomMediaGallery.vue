@@ -14,6 +14,10 @@ import {
 } from '@lucide/vue';
 import { ref, watch, onMounted } from 'vue';
 
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
+
 const emit = defineEmits<{
     (e: 'select-person', id: string): void;
 }>();
@@ -103,7 +107,7 @@ onMounted(() => {
                         "
                     >
                         <ImageIcon class="h-3.5 w-3.5" />
-                        All Assets
+                        {{ t('media.all_types') }}
                     </button>
                     <button
                         @click="activeCategory = 'photo'"
@@ -115,7 +119,7 @@ onMounted(() => {
                         "
                     >
                         <ImageIcon class="h-3.5 w-3.5" />
-                        Photos
+                        {{ t('common.photos') }}
                     </button>
                     <button
                         @click="activeCategory = 'document'"

@@ -32,6 +32,10 @@ import {
 } from '@lucide/vue';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 
+import { useLocale } from '@/composables/useLocale';
+
+const { t, genderLabel } = useLocale();
+
 const props = defineProps<{
     personId: string | null;
 }>();
@@ -378,10 +382,10 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                 <button
                     @click="emit('close')"
                     class="absolute top-3 right-3 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xl transition-all hover:bg-indigo-500 active:scale-95 sm:top-4 sm:right-4"
-                    title="Close Drawer (Esc)"
+                    :title="t('modal.close_drawer')"
                 >
                     <X class="h-4 w-4" />
-                    <span>Close</span>
+                    <span>{{ t('common.close') }}</span>
                 </button>
 
                 <div class="mt-1 flex items-start gap-4 sm:mt-2 sm:gap-5">
@@ -406,13 +410,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                             class="absolute -right-1 -bottom-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-md backdrop-blur-xs sm:px-2.5 sm:text-xs"
                             :class="getGenderColor(personData?.person?.sex)"
                         >
-                            {{
-                                personData?.person?.sex === 'M'
-                                    ? 'Male'
-                                    : personData?.person?.sex === 'F'
-                                      ? 'Female'
-                                      : 'Unknown'
-                            }}
+                            {{ genderLabel(personData?.person?.sex) }}
                         </span>
                     </div>
 
@@ -433,7 +431,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 {{ personData?.person?.birth_year || '?' }} –
                                 {{
                                     personData?.person?.death_year ||
-                                    'Present/Unknown'
+                                    t('common.present_or_unknown')
                                 }}
                             </span>
                         </p>
@@ -512,10 +510,10 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     emit('close');
                                 "
                                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-md transition-all hover:bg-indigo-500 active:scale-95"
-                                title="Center family tree on this individual"
+                                :title="t('modal.set_focus_title')"
                             >
                                 <Target class="h-4 w-4 text-white" />
-                                <span>Set as Tree Focus</span>
+                                <span>{{ t('modal.set_focus') }}</span>
                             </button>
                             <button
                                 @click="
@@ -526,7 +524,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-500 sm:px-3"
                             >
                                 <Send class="h-3.5 w-3.5" />
-                                Add Note / Media
+                                {{ t('modal.add_note_media') }}
                             </button>
                             <button
                                 @click="printProfile"
@@ -534,7 +532,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 title="Print this individual profile"
                             >
                                 <Printer class="h-3.5 w-3.5" />
-                                Print
+                                {{ t('tree.print') }}
                             </button>
                         </div>
                     </div>
@@ -554,7 +552,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                         "
                     >
                         <User class="h-3.5 w-3.5" />
-                        Overview
+                        {{ t('modal.tab_overview') }}
                     </button>
                     <button
                         @click="activeTab = 'family'"
@@ -566,7 +564,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                         "
                     >
                         <Heart class="h-3.5 w-3.5" />
-                        Family
+                        {{ t('modal.tab_family') }}
                     </button>
                     <button
                         @click="activeTab = 'media'"
@@ -578,7 +576,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                         "
                     >
                         <ImageIcon class="h-3.5 w-3.5" />
-                        Media ({{
+                        {{ t('common.media') }} ({{
                             personData?.person?.media_items?.length || 0
                         }})
                     </button>
@@ -596,7 +594,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                         "
                     >
                         <Send class="h-3.5 w-3.5" />
-                        Contribute
+                        {{ t('modal.tab_contribute') }}
                     </button>
                 </div>
             </div>
@@ -610,7 +608,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                     <div
                         class="h-8 w-8 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent"
                     ></div>
-                    <p class="mt-3 text-sm">Loading profile details...</p>
+                    <p class="mt-3 text-sm">{{ t('modal.loading_profile') }}</p>
                 </div>
 
                 <div v-else-if="personData">

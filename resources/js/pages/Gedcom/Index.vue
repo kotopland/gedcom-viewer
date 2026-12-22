@@ -32,6 +32,8 @@ import GedcomStatsView from '@/components/Gedcom/GedcomStatsView.vue';
 import GedcomTextView from '@/components/Gedcom/GedcomTextView.vue';
 import GedcomTreeView from '@/components/Gedcom/GedcomTreeView.vue';
 import { useAppearance } from '@/composables/useAppearance';
+import { useLocale } from '@/composables/useLocale';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { logout } from '@/routes';
 import type { User } from '@/types/auth';
 
@@ -77,6 +79,7 @@ const props = defineProps<{
 const page = usePage();
 const currentUser = computed(() => page.props.auth?.user as User | undefined);
 const { resolvedAppearance, updateAppearance } = useAppearance();
+const { t } = useLocale();
 
 const toggleTheme = () => {
     updateAppearance(resolvedAppearance.value === 'dark' ? 'light' : 'dark');
@@ -205,7 +208,7 @@ const switchTab = (
 </script>
 
 <template>
-    <Head title="Family Tree Archive" />
+    <Head :title="t('app.title')" />
 
     <div
         class="flex min-h-dvh min-h-screen flex-col bg-slate-100 font-sans text-slate-900 transition-colors duration-200 selection:bg-indigo-500 selection:text-white dark:bg-slate-950 dark:text-slate-100"
@@ -229,12 +232,12 @@ const switchTab = (
                             <h1
                                 class="text-sm leading-none font-extrabold tracking-tight text-slate-900 dark:text-white"
                             >
-                                Family Tree Archive
+                                {{ t('app.title') }}
                             </h1>
                             <p
                                 class="mt-0.5 text-[11px] font-medium text-indigo-600 dark:text-indigo-400"
                             >
-                                GEDCOM Genealogy Viewer
+                                {{ t('app.subtitle') }}
                             </p>
                         </div>
                     </div>
@@ -254,7 +257,7 @@ const switchTab = (
                         "
                     >
                         <Sparkles class="h-4 w-4 text-amber-300" />
-                        <span>Heritage Chart</span>
+                        <span>{{ t('nav.heritage') }}</span>
                     </button>
                     <button
                         @click="activeTab = 'tree'"
@@ -266,7 +269,7 @@ const switchTab = (
                         "
                     >
                         <GitBranch class="h-4 w-4" />
-                        <span>Family Tree</span>
+                        <span>{{ t('nav.tree') }}</span>
                     </button>
                     <button
                         @click="activeTab = 'relationship'"
@@ -278,7 +281,7 @@ const switchTab = (
                         "
                     >
                         <GitFork class="h-4 w-4" />
-                        <span>Relationship</span>
+                        <span>{{ t('nav.relationship') }}</span>
                     </button>
                     <button
                         @click="activeTab = 'directory'"
@@ -290,7 +293,7 @@ const switchTab = (
                         "
                     >
                         <Users class="h-4 w-4" />
-                        <span>People Directory</span>
+                        <span>{{ t('nav.directory') }}</span>
                     </button>
                     <button
                         @click="activeTab = 'media'"
@@ -302,7 +305,7 @@ const switchTab = (
                         "
                     >
                         <ImageIcon class="h-4 w-4" />
-                        <span>Media Explorer</span>
+                        <span>{{ t('nav.media') }}</span>
                     </button>
                 </nav>
 
@@ -312,13 +315,16 @@ const switchTab = (
                     <button
                         @click="showReportsModal = true"
                         class="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-xs transition-all hover:bg-indigo-100 sm:inline-flex dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/80"
-                        title="View Archive Reports & Analytics"
+                        :title="t('nav.reports_subtitle')"
                     >
                         <BarChart2
                             class="h-4 w-4 text-indigo-600 dark:text-indigo-400"
                         />
-                        <span>Views & Reports</span>
+                        <span>{{ t('nav.reports') }}</span>
                     </button>
+
+                    <!-- Language Switcher -->
+                    <LocaleSwitcher />
 
                     <!-- Light / Dark Theme Switcher Button -->
                     <button
@@ -326,8 +332,8 @@ const switchTab = (
                         class="cursor-pointer rounded-xl border border-slate-300/80 bg-slate-200 p-2 text-slate-700 transition-colors hover:bg-slate-300 hover:text-slate-900 dark:border-slate-700/60 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                         :title="
                             resolvedAppearance === 'dark'
-                                ? 'Switch to Light Mode'
-                                : 'Switch to Dark Mode'
+                                ? t('common.switch_to_light')
+                                : t('common.switch_to_dark')
                         "
                     >
                         <Sun
@@ -362,7 +368,7 @@ const switchTab = (
                         class="hidden items-center gap-1.5 rounded-xl border border-purple-500/30 bg-purple-500/10 px-3 py-1.5 text-xs font-semibold text-purple-700 transition-colors hover:bg-purple-500/20 lg:inline-flex dark:text-purple-300"
                     >
                         <ShieldCheck class="h-3.5 w-3.5" />
-                        User Management
+                        {{ t('common.user_management') }}
                     </Link>
 
                     <!-- Desktop User Info & Logout (Hidden on mobile < md) -->
@@ -388,10 +394,12 @@ const switchTab = (
                             method="post"
                             as="button"
                             class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-rose-300"
-                            title="Log out"
+                            :title="t('common.logout')"
                         >
                             <LogOut class="h-4 w-4" />
-                            <span class="hidden sm:inline">Log out</span>
+                            <span class="hidden sm:inline">{{
+                                t('common.logout')
+                            }}</span>
                         </Link>
                     </div>
                 </div>
@@ -405,7 +413,7 @@ const switchTab = (
                 <div
                     class="px-2 text-[11px] font-extrabold tracking-wider text-slate-400 uppercase dark:text-slate-500"
                 >
-                    Navigation & Views
+                    {{ t('nav.navigation_and_views') }}
                 </div>
 
                 <div class="grid grid-cols-1 gap-1.5">
@@ -423,7 +431,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <Sparkles class="h-4 w-4 text-amber-300" />
-                            <span>Heritage Pedigree Chart</span>
+                            <span>{{ t('nav.heritage_full') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -442,7 +450,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <GitBranch class="h-4 w-4 text-indigo-400" />
-                            <span>Family Tree</span>
+                            <span>{{ t('nav.tree') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -461,7 +469,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <GitFork class="h-4 w-4 text-emerald-400" />
-                            <span>Relationship Finder</span>
+                            <span>{{ t('nav.relationship_full') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -480,7 +488,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <Network class="h-4 w-4 text-indigo-400" />
-                            <span>Full Ancestral Lineage</span>
+                            <span>{{ t('nav.lineage') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -499,7 +507,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <BarChart2 class="h-4 w-4 text-amber-400" />
-                            <span>Statistics & Demographics</span>
+                            <span>{{ t('nav.stats') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -518,7 +526,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <PieChart class="h-4 w-4 text-sky-400" />
-                            <span>Ancestry Fan Chart</span>
+                            <span>{{ t('nav.fan') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -537,7 +545,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <FileText class="h-4 w-4 text-emerald-400" />
-                            <span>Print / Text Report</span>
+                            <span>{{ t('nav.text') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -556,7 +564,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <Users class="h-4 w-4 text-purple-400" />
-                            <span>People Directory</span>
+                            <span>{{ t('nav.directory') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -575,7 +583,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <ImageIcon class="h-4 w-4 text-rose-400" />
-                            <span>Media Explorer</span>
+                            <span>{{ t('nav.media') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -591,7 +599,7 @@ const switchTab = (
                             <BarChart2
                                 class="h-4 w-4 text-indigo-600 dark:text-indigo-400"
                             />
-                            <span>Views & Reports Dashboard</span>
+                            <span>{{ t('nav.reports_dashboard') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </button>
@@ -619,7 +627,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <ShieldCheck class="h-4 w-4" />
-                            <span>User Management</span>
+                            <span>{{ t('common.user_management') }}</span>
                         </div>
                         <ChevronRight class="h-4 w-4 opacity-50" />
                     </Link>
@@ -632,7 +640,7 @@ const switchTab = (
                     >
                         <div class="flex items-center gap-3">
                             <LogOut class="h-4 w-4" />
-                            <span>Log out</span>
+                            <span>{{ t('common.logout') }}</span>
                         </div>
                     </Link>
                 </div>
@@ -740,13 +748,12 @@ const switchTab = (
                             <h2
                                 class="text-base font-extrabold text-slate-900 dark:text-white"
                             >
-                                Views & Genealogy Reports
+                                {{ t('nav.reports_title') }}
                             </h2>
                             <p
                                 class="text-xs text-slate-500 dark:text-slate-400"
                             >
-                                Switch views or access printable reports &
-                                analytics
+                                {{ t('nav.reports_subtitle') }}
                             </p>
                         </div>
                     </div>
@@ -780,19 +787,18 @@ const switchTab = (
                                 <h3
                                     class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                                 >
-                                    Heritage Pedigree Chart
+                                    {{ t('nav.heritage_full') }}
                                 </h3>
                                 <span
                                     class="rounded-full border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-700 uppercase dark:text-amber-300"
                                 >
-                                    Classic
+                                    {{ t('nav.classic') }}
                                 </span>
                             </div>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Classical pedigree chart with circular
-                                portraits, dark stylized banners & vital dates.
+                                {{ t('nav.desc.heritage') }}
                             </p>
                         </div>
                     </button>
@@ -816,13 +822,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                Interactive Family Tree
+                                {{ t('nav.tree') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Horizontal ancestor and descendant node graph
-                                with spouse & children links.
+                                {{ t('nav.desc.tree') }}
                             </p>
                         </div>
                     </button>
@@ -846,13 +851,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                Full Ancestral Lineage
+                                {{ t('nav.lineage') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Complete Ahnentafel list of all direct ancestors
-                                across all recorded generations.
+                                {{ t('nav.desc.lineage') }}
                             </p>
                         </div>
                     </button>
@@ -876,13 +880,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                Relationship Finder
+                                {{ t('nav.relationship_full') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Pick any two people to see how they are related
-                                with an illustrated lineage diagram.
+                                {{ t('nav.desc.relationship') }}
                             </p>
                         </div>
                     </button>
@@ -906,13 +909,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                Statistics & Demographics
+                                {{ t('nav.stats') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Analytics over surnames, countries, oldest
-                                person, married age differences & facts.
+                                {{ t('nav.desc.stats') }}
                             </p>
                         </div>
                     </button>
@@ -936,13 +938,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                Ancestry Fan Chart
+                                {{ t('nav.fan') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Radial arc fan chart showing paternal & maternal
-                                lineages up to 5 generations.
+                                {{ t('nav.desc.fan') }}
                             </p>
                         </div>
                     </button>
@@ -966,13 +967,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                Print / Text Report
+                                {{ t('nav.text') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Printable document view formatted for high
-                                readability, paper printing & PDF export.
+                                {{ t('nav.desc.text') }}
                             </p>
                         </div>
                     </button>
@@ -996,13 +996,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                People Directory
+                                {{ t('nav.directory') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Searchable table of all individuals with vital
-                                dates, gender, and parents.
+                                {{ t('nav.desc.directory') }}
                             </p>
                         </div>
                     </button>
@@ -1026,13 +1025,12 @@ const switchTab = (
                             <h3
                                 class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                             >
-                                Media Explorer
+                                {{ t('nav.media') }}
                             </h3>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                Gallery of historical photos, census documents,
-                                and sound files.
+                                {{ t('nav.desc.media') }}
                             </p>
                         </div>
                     </button>

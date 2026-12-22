@@ -17,6 +17,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import GedcomRelationshipPersonCard, {
     type RelationshipPerson,
 } from '@/components/Gedcom/GedcomRelationshipPersonCard.vue';
+import { useLocale } from '@/composables/useLocale';
 
 interface BranchStep {
     person: RelationshipPerson;
@@ -73,6 +74,8 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'select-person', id: string): void;
 }>();
+
+const { t, locale } = useLocale();
 
 // Selected people
 const personA = ref<RelationshipPerson | null>(null);
@@ -304,7 +307,7 @@ const fetchRelationship = async () => {
     }
 };
 
-watch([personA, personB], () => {
+watch([personA, personB, locale], () => {
     fetchRelationship();
 });
 
@@ -366,11 +369,10 @@ const normalizedLineageText = computed(() => {
                         <h2
                             class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white"
                         >
-                            Relationship Finder
+                            {{ t('rel.title') }}
                         </h2>
                         <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Choose two people to see how they are related and
-                            explore their full illustrated lineage.
+                            {{ t('rel.subtitle') }}
                         </p>
                     </div>
                 </div>
@@ -385,7 +387,7 @@ const normalizedLineageText = computed(() => {
                         <label
                             class="text-xs font-extrabold tracking-wider text-indigo-600 uppercase dark:text-indigo-400"
                         >
-                            Person A
+                            {{ t('rel.person_a') }}
                         </label>
                         <button
                             v-if="rootPersonId && !personA"
@@ -393,7 +395,7 @@ const normalizedLineageText = computed(() => {
                             @click="useRootAs('a')"
                             class="cursor-pointer text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                         >
-                            Use Tree Focus
+                            {{ t('rel.use_tree_focus') }}
                         </button>
                     </div>
 
@@ -445,7 +447,7 @@ const normalizedLineageText = computed(() => {
                             v-model="queryA"
                             @focus="openPicker('a')"
                             type="text"
-                            placeholder="Search first person by name or place..."
+                            :placeholder="t('rel.search_first')"
                             class="w-full rounded-2xl border border-slate-300 bg-slate-50 py-3 pr-4 pl-10 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-900"
                         />
                     </div>
@@ -522,7 +524,7 @@ const normalizedLineageText = computed(() => {
                         <label
                             class="text-xs font-extrabold tracking-wider text-emerald-600 uppercase dark:text-emerald-400"
                         >
-                            Person B
+                            {{ t('rel.person_b') }}
                         </label>
                         <button
                             v-if="rootPersonId && !personB"
@@ -530,7 +532,7 @@ const normalizedLineageText = computed(() => {
                             @click="useRootAs('b')"
                             class="cursor-pointer text-[11px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
                         >
-                            Use Tree Focus
+                            {{ t('rel.use_tree_focus') }}
                         </button>
                     </div>
 
@@ -582,7 +584,7 @@ const normalizedLineageText = computed(() => {
                             v-model="queryB"
                             @focus="openPicker('b')"
                             type="text"
-                            placeholder="Search second person by name or place..."
+                            :placeholder="t('rel.search_second')"
                             class="w-full rounded-2xl border border-slate-300 bg-slate-50 py-3 pr-4 pl-10 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-900"
                         />
                     </div>
@@ -653,14 +655,12 @@ const normalizedLineageText = computed(() => {
                 <Users class="h-8 w-8" />
             </div>
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">
-                Select two people to discover their relationship
+                {{ t('rel.empty_title') }}
             </h3>
             <p
                 class="mt-1.5 max-w-md text-xs text-slate-500 dark:text-slate-400"
             >
-                Pick any two individuals above and we will calculate whether
-                they are siblings, cousins, ancestors, descendants, or connected
-                by marriage—with an illustrated lineage diagram.
+                {{ t('rel.empty_desc') }}
             </p>
         </div>
 
@@ -671,7 +671,7 @@ const normalizedLineageText = computed(() => {
         >
             <Loader2 class="mb-3 h-8 w-8 animate-spin text-indigo-600" />
             <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">
-                Tracing family lineage...
+                {{ t('rel.loading') }}
             </p>
         </div>
 
@@ -704,12 +704,12 @@ const normalizedLineageText = computed(() => {
                         <Heart v-else-if="result.connected" class="h-3 w-3" />
                         {{
                             !result.connected
-                                ? 'Not Connected'
+                                ? t('rel.badge_not_connected')
                                 : result.is_blood
                                   ? result.is_half
-                                      ? 'Half Blood Relative'
-                                      : 'Blood Relative'
-                                  : 'By Marriage'
+                                      ? t('rel.badge_half_blood')
+                                      : t('rel.badge_blood')
+                                  : t('rel.badge_marriage')
                         }}
                     </span>
                     <span
@@ -717,7 +717,12 @@ const normalizedLineageText = computed(() => {
                         class="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-slate-200 uppercase"
                     >
                         {{ result.distance }}
-                        {{ result.distance === 1 ? 'Step' : 'Steps' }} Apart
+                        {{
+                            result.distance === 1
+                                ? t('rel.step')
+                                : t('rel.steps')
+                        }}
+                        {{ t('rel.apart') }}
                     </span>
                 </div>
 
@@ -730,7 +735,7 @@ const normalizedLineageText = computed(() => {
                     v-if="result.simple_summary"
                     class="mt-1.5 inline-flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-sm font-bold text-amber-200"
                 >
-                    <span>In simple terms:</span>
+                    <span>{{ t('rel.in_simple_terms') }}</span>
                     <span class="text-white">{{ result.simple_summary }}</span>
                 </p>
                 <p class="mt-2 max-w-3xl text-sm text-indigo-100/90">
@@ -747,7 +752,11 @@ const normalizedLineageText = computed(() => {
                         <p
                             class="text-[10px] font-extrabold tracking-wider text-indigo-300 uppercase"
                         >
-                            From {{ result.person_a.name }}’s Perspective
+                            {{
+                                t('rel.from_perspective', {
+                                    name: result.person_a.name,
+                                })
+                            }}
                         </p>
                         <p class="mt-0.5 text-sm font-semibold text-white">
                             {{ result.a_to_b_simple || result.a_to_b }}
@@ -765,7 +774,11 @@ const normalizedLineageText = computed(() => {
                         <p
                             class="text-[10px] font-extrabold tracking-wider text-emerald-300 uppercase"
                         >
-                            From {{ result.person_b.name }}’s Perspective
+                            {{
+                                t('rel.from_perspective', {
+                                    name: result.person_b.name,
+                                })
+                            }}
                         </p>
                         <p class="mt-0.5 text-sm font-semibold text-white">
                             {{ result.b_to_a_simple || result.b_to_a }}
@@ -789,12 +802,12 @@ const normalizedLineageText = computed(() => {
                     <h4
                         class="text-sm font-extrabold tracking-wide text-slate-900 uppercase dark:text-white"
                     >
-                        Illustrated Lineage
+                        {{ t('rel.illustrated_lineage') }}
                     </h4>
                     <span
                         class="text-[11px] text-slate-500 dark:text-slate-400"
                     >
-                        Click any person to view their full profile
+                        {{ t('rel.click_profile') }}
                     </span>
                 </div>
 
@@ -813,13 +826,13 @@ const normalizedLineageText = computed(() => {
                             <Crown class="h-3.5 w-3.5" />
                             {{
                                 result.common_ancestors.length > 1
-                                    ? 'Common Ancestors'
-                                    : 'Common Ancestor'
+                                    ? t('rel.common_ancestors')
+                                    : t('rel.common_ancestor')
                             }}
                         </span>
 
                         <div
-                            class="flex flex-wrap items-center justify-center gap-3"
+                            class="flex flex-col items-center justify-center gap-3 sm:flex-row"
                         >
                             <template
                                 v-for="(ca, caIdx) in result.common_ancestors"
@@ -869,9 +882,12 @@ const normalizedLineageText = computed(() => {
                                 class="mb-3 rounded-full bg-indigo-100 px-3 py-0.5 text-[10px] font-extrabold tracking-wider text-indigo-700 uppercase dark:bg-indigo-950/60 dark:text-indigo-300"
                             >
                                 {{
-                                    result.person_a.given_name ||
-                                    result.person_a.name
-                                }}’s Line
+                                    t('rel.line_of', {
+                                        name:
+                                            result.person_a.given_name ||
+                                            result.person_a.name,
+                                    })
+                                }}
                             </span>
 
                             <template
@@ -914,7 +930,9 @@ const normalizedLineageText = computed(() => {
                                         step.is_endpoint ? 'personA' : 'normal'
                                     "
                                     :badge="
-                                        step.is_endpoint ? 'Person A' : null
+                                        step.is_endpoint
+                                            ? t('rel.person_a')
+                                            : null
                                     "
                                     @select="emit('select-person', $event)"
                                 />
@@ -927,9 +945,12 @@ const normalizedLineageText = computed(() => {
                                 class="mb-3 rounded-full bg-emerald-100 px-3 py-0.5 text-[10px] font-extrabold tracking-wider text-emerald-700 uppercase dark:bg-emerald-950/60 dark:text-emerald-300"
                             >
                                 {{
-                                    result.person_b.given_name ||
-                                    result.person_b.name
-                                }}’s Line
+                                    t('rel.line_of', {
+                                        name:
+                                            result.person_b.given_name ||
+                                            result.person_b.name,
+                                    })
+                                }}
                             </span>
 
                             <template
@@ -972,7 +993,9 @@ const normalizedLineageText = computed(() => {
                                         step.is_endpoint ? 'personB' : 'normal'
                                     "
                                     :badge="
-                                        step.is_endpoint ? 'Person B' : null
+                                        step.is_endpoint
+                                            ? t('rel.person_b')
+                                            : null
                                     "
                                     @select="emit('select-person', $event)"
                                 />
@@ -1025,11 +1048,11 @@ const normalizedLineageText = computed(() => {
                             "
                             :badge="
                                 result.type === 'self'
-                                    ? 'Selected'
+                                    ? t('rel.selected')
                                     : idx === 0
-                                      ? 'Person A'
+                                      ? t('rel.person_a')
                                       : idx === result.path.length - 1
-                                        ? 'Person B'
+                                        ? t('rel.person_b')
                                         : null
                             "
                             @select="emit('select-person', $event)"
@@ -1046,7 +1069,7 @@ const normalizedLineageText = computed(() => {
                 <h4
                     class="mb-4 text-sm font-extrabold tracking-wide text-slate-900 uppercase dark:text-white"
                 >
-                    Step-by-Step Lineage
+                    {{ t('rel.step_by_step') }}
                 </h4>
                 <ol class="space-y-2.5">
                     <li

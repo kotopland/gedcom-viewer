@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Calendar, User } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+
+import { useLocale } from '@/composables/useLocale';
 
 export interface RelationshipPerson {
     id: string;
@@ -39,6 +41,9 @@ const emit = defineEmits<{
     (e: 'select', id: string): void;
 }>();
 
+const { t } = useLocale();
+const imageFailed = ref(false);
+
 const avatarUrl = computed(
     () =>
         props.person.portrait_url ||
@@ -46,6 +51,10 @@ const avatarUrl = computed(
         props.person.primary_media?.url ||
         null,
 );
+
+watch(avatarUrl, () => {
+    imageFailed.value = false;
+});
 
 const birthText = computed(() => {
     if (props.person.birth_date) {
@@ -140,9 +149,10 @@ const badgeClasses = computed(() => {
         <!-- Profile Picture -->
         <div class="relative shrink-0">
             <img
-                v-if="avatarUrl"
+                v-if="avatarUrl && !imageFailed"
                 :src="avatarUrl"
                 :alt="person.name"
+                @error="imageFailed = true"
                 class="h-14 w-14 rounded-full border-2 bg-slate-100 object-cover shadow-xs dark:bg-slate-900"
                 :class="avatarBorderClasses"
             />
@@ -172,14 +182,14 @@ const badgeClasses = computed(() => {
                     <span class="block truncate"
                         ><span
                             class="font-semibold text-slate-500 dark:text-slate-400"
-                            >b.</span
+                            >{{ t('common.born_short') }}</span
                         >
                         {{ birthText }}</span
                     >
                     <span class="block truncate"
                         ><span
                             class="font-semibold text-slate-500 dark:text-slate-400"
-                            >d.</span
+                            >{{ t('common.died_short') }}</span
                         >
                         {{ deathText || '—' }}</span
                     >

@@ -9,9 +9,13 @@ import {
     UserCheck,
     UserX,
 } from '@lucide/vue';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { Button } from '@/components/ui/button';
+import { useLocale } from '@/composables/useLocale';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { User } from '@/types/auth';
+
+const { t } = useLocale();
 
 type MiniIndividual = {
     id: string;
@@ -68,19 +72,19 @@ const deleteUser = (userId: number) => {
 </script>
 
 <template>
-    <Head title="User Management" />
+    <Head :title="t('admin.users_title')" />
 
     <div class="flex h-full flex-1 flex-col gap-4 p-4 md:p-6">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-foreground">
-                    User Management
+                    {{ t('admin.users_title') }}
                 </h1>
                 <p class="text-sm text-muted-foreground">
-                    Manage user accounts, verification statuses, superuser
-                    privileges, and assigned Start Person lineage constraints.
+                    {{ t('admin.users_subtitle') }}
                 </p>
             </div>
+            <LocaleSwitcher />
         </div>
 
         <div
