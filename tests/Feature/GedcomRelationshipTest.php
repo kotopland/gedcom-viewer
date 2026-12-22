@@ -253,6 +253,8 @@ class GedcomRelationshipTest extends TestCase
         $this->assertTrue($result['connected']);
         $this->assertSame('First Cousins Once Removed', $result['title']);
         $this->assertSame('First Cousin Once Removed', $result['a_relation_label']);
+        $this->assertSame('Cousin to father', $result['simple_summary']);
+        $this->assertStringContainsString('cousin of Emil Topland’s father (Lars Topland)', $result['b_to_a_simple']);
     }
 
     public function test_identifies_full_and_half_siblings(): void
@@ -304,6 +306,17 @@ class GedcomRelationshipTest extends TestCase
         $inLaw = $service->findRelationship('SP1', 'P2', $this->sampleIndividuals());
         $this->assertSame('marriage', $inLaw['type']);
         $this->assertSame('Siblings-in-Law', $inLaw['title']);
+
+        $uncleByMarriage = $service->findRelationship('C1', 'SP2', $this->sampleIndividuals());
+        $this->assertSame('marriage', $uncleByMarriage['type']);
+        $this->assertSame('Uncle by Marriage', $uncleByMarriage['title']);
+        $this->assertStringContainsString('No blood line', $uncleByMarriage['description']);
+        $this->assertStringContainsString('Maren Topland', $uncleByMarriage['description']);
+
+        $throughSpouses = $service->findRelationship('SP1', 'SP2', $this->sampleIndividuals());
+        $this->assertSame('marriage', $throughSpouses['type']);
+        $this->assertSame('Connected by Marriage (Siblings)', $throughSpouses['title']);
+        $this->assertStringContainsString('No blood line', $throughSpouses['description']);
 
         $unrelated = $service->findRelationship('C1', 'UNRELATED', $this->sampleIndividuals());
         $this->assertFalse($unrelated['connected']);

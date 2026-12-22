@@ -45,8 +45,11 @@ interface RelationshipResult {
     is_blood: boolean;
     is_half: boolean;
     title: string;
+    simple_summary?: string | null;
     a_to_b: string;
     b_to_a: string;
+    a_to_b_simple?: string | null;
+    b_to_a_simple?: string | null;
     a_relation_label: string;
     b_relation_label: string;
     description: string;
@@ -723,7 +726,14 @@ const normalizedLineageText = computed(() => {
                 >
                     {{ result.title }}
                 </h3>
-                <p class="mt-1.5 max-w-3xl text-sm text-indigo-100/90">
+                <p
+                    v-if="result.simple_summary"
+                    class="mt-1.5 inline-flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-sm font-bold text-amber-200"
+                >
+                    <span>In simple terms:</span>
+                    <span class="text-white">{{ result.simple_summary }}</span>
+                </p>
+                <p class="mt-2 max-w-3xl text-sm text-indigo-100/90">
                     {{ result.description }}
                 </p>
 
@@ -740,7 +750,13 @@ const normalizedLineageText = computed(() => {
                             From {{ result.person_a.name }}’s Perspective
                         </p>
                         <p class="mt-0.5 text-sm font-semibold text-white">
-                            {{ result.a_to_b }}
+                            {{ result.a_to_b_simple || result.a_to_b }}
+                        </p>
+                        <p
+                            v-if="result.a_to_b_simple"
+                            class="mt-1 text-xs text-indigo-200/80"
+                        >
+                            ({{ result.a_to_b }})
                         </p>
                     </div>
                     <div
@@ -752,7 +768,13 @@ const normalizedLineageText = computed(() => {
                             From {{ result.person_b.name }}’s Perspective
                         </p>
                         <p class="mt-0.5 text-sm font-semibold text-white">
-                            {{ result.b_to_a }}
+                            {{ result.b_to_a_simple || result.b_to_a }}
+                        </p>
+                        <p
+                            v-if="result.b_to_a_simple"
+                            class="mt-1 text-xs text-emerald-200/80"
+                        >
+                            ({{ result.b_to_a }})
                         </p>
                     </div>
                 </div>

@@ -192,14 +192,28 @@ class GedcomRelationshipService
             $isHalf
         );
 
+        $simple = $this->buildSimpleBloodTerms(
+            $personA,
+            $personB,
+            $dA,
+            $dB,
+            $pathDownA,
+            $pathDownB,
+            $allIndividuals,
+            $isHalf
+        );
+
         return [
             'connected' => true,
             'type' => $type,
             'is_blood' => true,
             'is_half' => $isHalf,
             'title' => $title,
+            'simple_summary' => $simple['summary'] ?? null,
             'a_to_b' => sprintf('%s is %s’s %s.', $personA['name'], $personB['name'], strtolower($labelAForB)),
             'b_to_a' => sprintf('%s is %s’s %s.', $personB['name'], $personA['name'], strtolower($labelBForA)),
+            'a_to_b_simple' => $simple['a_to_b_simple'] ?? null,
+            'b_to_a_simple' => $simple['b_to_a_simple'] ?? null,
             'a_relation_label' => $labelAForB,
             'b_relation_label' => $labelBForA,
             'description' => $description,
@@ -274,7 +288,7 @@ class GedcomRelationshipService
                 break;
             }
 
-            if (count($path) > 16) {
+            if (count($path) > 24) {
                 continue; // Safety limit
             }
 
@@ -341,18 +355,12 @@ class GedcomRelationshipService
             }
         }
 
-        [$title, $labelAForB, $labelBForA, $type] = $this->classifyMarriagePath($foundEdges, $personA['sex'] ?? 'U', $personB['sex'] ?? 'U');
-
-        $steps = count($foundEdges);
-        $description = $type === 'spouse'
-            ? sprintf('%s and %s are spouses.', $personA['name'], $personB['name'])
-            : sprintf(
-                '%s and %s are connected by marriage through %d %s in the family tree.',
-                $personA['name'],
-                $personB['name'],
-                $steps,
-                $steps === 1 ? 'step' : 'steps'
-            );
+        [$title, $labelAForB, $labelBForA, $type, $description] = $this->describeMarriagePath(
+            $foundPath,
+            $foundEdges,
+            $allIndividuals,
+            $allowedMap
+        );
 
         return [
             'connected' => true,
@@ -365,7 +373,7 @@ class GedcomRelationshipService
             'a_relation_label' => $labelAForB,
             'b_relation_label' => $labelBForA,
             'description' => $description,
-            'distance' => $steps,
+            'distance' => count($foundEdges),
             'depth_a' => null,
             'depth_b' => null,
             'person_a' => $this->formatPerson($personA),
@@ -380,58 +388,201 @@ class GedcomRelationshipService
     }
 
     /**
-     * Classify simple marriage / in-law paths into human-readable titles.
+     * Describe a marriage / in-law / married-in path in plain language.
      *
-     * @param  array<int, string>  $edges  Edges from A to B
-     * @return array{0: string, 1: string, 2: string, 3: string}
+     * @param  array<int, string>  $foundPath
+     * @param  array<int, string>  $foundEdges
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @param  array<array-key, int|bool>|null  $allowedMap
+     * @return array{0: string, 1: string, 2: string, 3: string, 4: string}
      */
-    private function classifyMarriagePath(array $edges, string $sexA, string $sexB): array
-    {
-        $pattern = implode('->', $edges);
+    private function describeMarriagePath(
+        array $foundPath,
+        array $foundEdges,
+        array $allIndividuals,
+        ?array $allowedMap
+    ): array {
+        $idA = $foundPath[0];
+        $idB = $foundPath[count($foundPath) - 1];
+        $personA = $allIndividuals[$idA];
+        $personB = $allIndividuals[$idB];
+        $sexA = $personA['sex'] ?? 'U';
+        $sexB = $personB['sex'] ?? 'U';
+        $steps = count($foundEdges);
+        $pattern = implode('->', $foundEdges);
 
-        return match ($pattern) {
+        // Exact common marriage / in-law / step patterns
+        $exact = match ($pattern) {
             'spouse' => [
                 'Spouses',
                 $this->gendered($sexA, 'Husband', 'Wife', 'Spouse'),
                 $this->gendered($sexB, 'Husband', 'Wife', 'Spouse'),
                 'spouse',
+                sprintf('%s and %s are spouses.', $personA['name'], $personB['name']),
             ],
             'spouse->parent' => [
                 'Child-in-Law & Parent-in-Law',
                 $this->gendered($sexA, 'Son-in-Law', 'Daughter-in-Law', 'Child-in-Law'),
                 $this->gendered($sexB, 'Father-in-Law', 'Mother-in-Law', 'Parent-in-Law'),
                 'marriage',
+                sprintf('No blood line, but %s is married to %s’s child.', $personA['name'], $personB['name']),
             ],
             'child->spouse' => [
                 'Parent-in-Law & Child-in-Law',
                 $this->gendered($sexA, 'Father-in-Law', 'Mother-in-Law', 'Parent-in-Law'),
                 $this->gendered($sexB, 'Son-in-Law', 'Daughter-in-Law', 'Child-in-Law'),
                 'marriage',
+                sprintf('No blood line, but %s is married to %s’s child.', $personB['name'], $personA['name']),
             ],
             'spouse->parent->child', 'parent->child->spouse' => [
                 'Siblings-in-Law',
                 $this->gendered($sexA, 'Brother-in-Law', 'Sister-in-Law', 'Sibling-in-Law'),
                 $this->gendered($sexB, 'Brother-in-Law', 'Sister-in-Law', 'Sibling-in-Law'),
                 'marriage',
+                sprintf('No blood line, but %s and %s are siblings-in-law through marriage.', $personA['name'], $personB['name']),
             ],
             'parent->spouse' => [
                 'Stepchild & Stepparent',
                 $this->gendered($sexA, 'Stepson', 'Stepdaughter', 'Stepchild'),
                 $this->gendered($sexB, 'Stepfather', 'Stepmother', 'Stepparent'),
                 'marriage',
+                sprintf('No blood line, but %s is married to %s’s parent.', $personB['name'], $personA['name']),
             ],
             'spouse->child' => [
                 'Stepparent & Stepchild',
                 $this->gendered($sexA, 'Stepfather', 'Stepmother', 'Stepparent'),
                 $this->gendered($sexB, 'Stepson', 'Stepdaughter', 'Stepchild'),
                 'marriage',
+                sprintf('No blood line, but %s is married to %s’s parent.', $personA['name'], $personB['name']),
             ],
-            default => [
-                'Connected by Marriage',
-                'Relative by Marriage',
-                'Relative by Marriage',
+            'parent->spouse->child' => [
+                'Step-Siblings',
+                $this->gendered($sexA, 'Stepbrother', 'Stepsister', 'Step-Sibling'),
+                $this->gendered($sexB, 'Stepbrother', 'Stepsister', 'Step-Sibling'),
                 'marriage',
+                sprintf('No blood line, but %s and %s are step-siblings through their parents’ marriage.', $personA['name'], $personB['name']),
             ],
+            'child->spouse->parent' => [
+                'Co-Parents-in-Law',
+                'Co-Parent-in-Law',
+                'Co-Parent-in-Law',
+                'marriage',
+                sprintf('No blood line, but %s’s child is married to %s’s child.', $personA['name'], $personB['name']),
+            ],
+            default => null,
+        };
+
+        if ($exact !== null) {
+            return $exact;
+        }
+
+        // Case: B is married directly to a blood relative of A (e.g. Uncle's Wife, Cousin's Husband)
+        if ($steps >= 2 && $foundEdges[$steps - 1] === 'spouse' && ! in_array('spouse', array_slice($foundEdges, 0, -1), true)) {
+            $relId = $foundPath[$steps - 1];
+            $relBlood = $this->findBloodRelationship($idA, $relId, $allIndividuals, $allowedMap);
+            if ($relBlood !== null) {
+                $relPerson = $allIndividuals[$relId];
+                $bRole = $this->marriedInLabel($relBlood['b_relation_label'], $sexB);
+                $spouseWord = strtolower($this->gendered($sexB, 'Husband', 'Wife', 'Spouse'));
+                $aSpouseRole = sprintf('%s’s %s', $spouseWord, strtolower($relBlood['a_relation_label']));
+
+                return [
+                    $bRole,
+                    ucfirst($aSpouseRole),
+                    $bRole,
+                    'marriage',
+                    sprintf(
+                        'No blood line, but %s is married to %s (%s’s %s).',
+                        $personB['name'],
+                        $relPerson['name'],
+                        $personA['name'],
+                        strtolower($relBlood['b_relation_label'])
+                    ),
+                ];
+            }
+        }
+
+        // Case: A is married directly to a blood relative of B
+        if ($steps >= 2 && $foundEdges[0] === 'spouse' && ! in_array('spouse', array_slice($foundEdges, 1), true)) {
+            $relId = $foundPath[1];
+            $relBlood = $this->findBloodRelationship($relId, $idB, $allIndividuals, $allowedMap);
+            if ($relBlood !== null) {
+                $relPerson = $allIndividuals[$relId];
+                $aRole = $this->marriedInLabel($relBlood['a_relation_label'], $sexA);
+                $spouseWord = strtolower($this->gendered($sexA, 'Husband', 'Wife', 'Spouse'));
+                $bSpouseRole = sprintf('%s’s %s', $spouseWord, strtolower($relBlood['b_relation_label']));
+
+                return [
+                    $aRole,
+                    $aRole,
+                    ucfirst($bSpouseRole),
+                    'marriage',
+                    sprintf(
+                        'No blood line, but %s is married to %s (%s’s %s).',
+                        $personA['name'],
+                        $relPerson['name'],
+                        $personB['name'],
+                        strtolower($relBlood['a_relation_label'])
+                    ),
+                ];
+            }
+        }
+
+        // Case: Both A and B married into a shared bloodline (e.g. spouses of siblings/cousins)
+        if (
+            $steps >= 3
+            && $foundEdges[0] === 'spouse'
+            && $foundEdges[$steps - 1] === 'spouse'
+            && ! in_array('spouse', array_slice($foundEdges, 1, -1), true)
+        ) {
+            $spAId = $foundPath[1];
+            $spBId = $foundPath[$steps - 1];
+            $relBlood = $this->findBloodRelationship($spAId, $spBId, $allIndividuals, $allowedMap);
+            if ($relBlood !== null) {
+                return [
+                    sprintf('Connected by Marriage (%s)', $relBlood['title']),
+                    sprintf('Spouse of %s', $relBlood['a_relation_label']),
+                    sprintf('Spouse of %s', $relBlood['b_relation_label']),
+                    'marriage',
+                    sprintf(
+                        'No blood line, but %s’s spouse (%s) and %s’s spouse (%s) are %s.',
+                        $personA['name'],
+                        $allIndividuals[$spAId]['name'],
+                        $personB['name'],
+                        $allIndividuals[$spBId]['name'],
+                        strtolower($relBlood['title'])
+                    ),
+                ];
+            }
+        }
+
+        return [
+            'Connected by Marriage',
+            'Relative by Marriage',
+            'Relative by Marriage',
+            'marriage',
+            sprintf(
+                'No blood line, but %s and %s are connected by marriage through %d %s in the family tree.',
+                $personA['name'],
+                $personB['name'],
+                $steps,
+                $steps === 1 ? 'step' : 'steps'
+            ),
+        ];
+    }
+
+    /**
+     * Convert a blood relation label into a natural "by marriage" label.
+     */
+    private function marriedInLabel(string $bloodLabel, string $sex): string
+    {
+        return match ($bloodLabel) {
+            'Uncle', 'Aunt', 'Aunt/Uncle' => $this->gendered($sex, 'Uncle by Marriage', 'Aunt by Marriage', 'Aunt/Uncle by Marriage'),
+            'Nephew', 'Niece', 'Niece/Nephew' => $this->gendered($sex, 'Nephew by Marriage', 'Niece by Marriage', 'Niece/Nephew by Marriage'),
+            'Brother', 'Sister', 'Sibling' => $this->gendered($sex, 'Brother-in-Law', 'Sister-in-Law', 'Sibling-in-Law'),
+            'Father', 'Mother', 'Parent' => $this->gendered($sex, 'Stepfather', 'Stepmother', 'Stepparent'),
+            'Son', 'Daughter', 'Child' => $this->gendered($sex, 'Son-in-Law', 'Daughter-in-Law', 'Child-in-Law'),
+            default => "{$bloodLabel} by Marriage",
         };
     }
 
@@ -834,6 +985,103 @@ class GedcomRelationshipService
             3 => '3rd Great-',
             default => $count.'th Great-',
         };
+    }
+
+    /**
+     * Build a plain-English description for removed cousins and great-aunts/uncles,
+     * e.g. "Cousin to great-great-great-grandmother".
+     *
+     * @param  array<string, mixed>  $personA
+     * @param  array<string, mixed>  $personB
+     * @param  array<int, string>  $pathDownA
+     * @param  array<int, string>  $pathDownB
+     * @param  array<string, array<string, mixed>>  $allIndividuals
+     * @return array{summary: string, a_to_b_simple: string, b_to_a_simple: string}|null
+     */
+    private function buildSimpleBloodTerms(
+        array $personA,
+        array $personB,
+        int $dA,
+        int $dB,
+        array $pathDownA,
+        array $pathDownB,
+        array $allIndividuals,
+        bool $isHalf
+    ): ?array {
+        if ($dA === 0 || $dB === 0 || $dA === $dB) {
+            return null;
+        }
+
+        $minDepth = min($dA, $dB);
+        $removed = abs($dA - $dB);
+
+        // Only needed when there's a multi-generation gap (removed cousins or great-aunts/uncles)
+        if ($minDepth === 1 && $removed < 2) {
+            return null;
+        }
+
+        $aIsDeeper = $dA > $dB;
+        $deeper = $aIsDeeper ? $personA : $personB;
+        $shallower = $aIsDeeper ? $personB : $personA;
+        $deeperPathDown = $aIsDeeper ? $pathDownA : $pathDownB;
+
+        $anchor = $allIndividuals[$deeperPathDown[$minDepth]];
+        $anchorRel = $this->naturalAncestorLabel($removed, $anchor['sex'] ?? 'U');
+        $deeperRel = $this->naturalDescendantLabel($removed, $deeper['sex'] ?? 'U');
+
+        if ($minDepth === 1) {
+            $relWord = ($isHalf ? 'half-' : '').$this->gendered($shallower['sex'] ?? 'U', 'brother', 'sister', 'sibling');
+        } else {
+            $degree = $minDepth - 1;
+            $relWord = ($isHalf ? 'half-' : '').($degree === 1 ? 'cousin' : strtolower($this->ordinal($degree)).' cousin');
+        }
+
+        $summary = ucfirst("{$relWord} to {$anchorRel}");
+
+        $shallowerToDeeper = sprintf(
+            '%s is the %s of %s’s %s (%s).',
+            $shallower['name'],
+            $relWord,
+            $deeper['name'],
+            $anchorRel,
+            $anchor['name']
+        );
+        $deeperToShallower = sprintf(
+            '%s is the %s of %s’s %s (%s).',
+            $deeper['name'],
+            $deeperRel,
+            $shallower['name'],
+            $relWord,
+            $anchor['name']
+        );
+
+        return [
+            'summary' => $summary,
+            'a_to_b_simple' => $aIsDeeper ? $deeperToShallower : $shallowerToDeeper,
+            'b_to_a_simple' => $aIsDeeper ? $shallowerToDeeper : $deeperToShallower,
+        ];
+    }
+
+    private function naturalAncestorLabel(int $generations, string $sex): string
+    {
+        if ($generations === 1) {
+            return $this->gendered($sex, 'father', 'mother', 'parent');
+        }
+
+        $greats = $generations > 2 ? str_repeat('great-', $generations - 2) : '';
+
+        return $greats.$this->gendered($sex, 'grandfather', 'grandmother', 'grandparent');
+    }
+
+    private function naturalDescendantLabel(int $generations, string $sex): string
+    {
+        if ($generations === 1) {
+            return $this->gendered($sex, 'son', 'daughter', 'child');
+        }
+
+        $greats = $generations > 2 ? str_repeat('great-', $generations - 2) : '';
+
+        return $greats.$this->gendered($sex, 'grandson', 'granddaughter', 'grandchild');
     }
 
     private function ordinal(int $number): string
