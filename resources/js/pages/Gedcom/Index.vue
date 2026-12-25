@@ -2,7 +2,9 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     BarChart2,
+    ChevronDown,
     ChevronRight,
+    Compass,
     FileText,
     FolderArchive,
     GitBranch,
@@ -13,6 +15,7 @@ import {
     Moon,
     Network,
     PieChart,
+    Search,
     ShieldCheck,
     Sparkles,
     Sun,
@@ -28,17 +31,19 @@ import GedcomLineageView from '@/components/Gedcom/GedcomLineageView.vue';
 import GedcomMediaGallery from '@/components/Gedcom/GedcomMediaGallery.vue';
 import GedcomPersonModal from '@/components/Gedcom/GedcomPersonModal.vue';
 import GedcomRelationshipView from '@/components/Gedcom/GedcomRelationshipView.vue';
+import GedcomSearchView from '@/components/Gedcom/GedcomSearchView.vue';
 import GedcomStatsView from '@/components/Gedcom/GedcomStatsView.vue';
 import GedcomTextView from '@/components/Gedcom/GedcomTextView.vue';
 import GedcomTreeView from '@/components/Gedcom/GedcomTreeView.vue';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useLocale } from '@/composables/useLocale';
-import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { logout } from '@/routes';
 import type { User } from '@/types/auth';
 
 type TabType =
     | 'directory'
+    | 'search'
     | 'tree'
     | 'heritage'
     | 'fan'
@@ -49,6 +54,7 @@ type TabType =
     | 'relationship';
 const validTabs: TabType[] = [
     'directory',
+    'search',
     'tree',
     'heritage',
     'fan',
@@ -146,12 +152,20 @@ const handlePopState = () => {
     }
 };
 
+const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && activeMenuGroup.value !== null) {
+        activeMenuGroup.value = null;
+    }
+};
+
 onMounted(() => {
     window.addEventListener('popstate', handlePopState);
+    window.addEventListener('keydown', handleKeyDown);
 });
 
 onUnmounted(() => {
     window.removeEventListener('popstate', handlePopState);
+    window.removeEventListener('keydown', handleKeyDown);
 });
 
 const selectedPersonId = ref<string | null>(null);
@@ -168,9 +182,145 @@ const getInitialFocusId = () => {
     return props.rootPersonId;
 };
 
+type MenuGroupId = 'trees' | 'explore' | 'reports';
+
+interface MenuItem {
+    tab: TabType;
+    labelKey: string;
+    descKey: string;
+    icon: typeof Sparkles;
+    iconBoxClass: string;
+    badgeKey?: string;
+}
+
+interface MenuGroup {
+    id: MenuGroupId;
+    labelKey: string;
+    titleKey: string;
+    subtitleKey: string;
+    icon: typeof GitBranch;
+    items: MenuItem[];
+}
+
+const menuGroups: MenuGroup[] = [
+    {
+        id: 'trees',
+        labelKey: 'nav.group.trees',
+        titleKey: 'nav.group.trees_title',
+        subtitleKey: 'nav.group.trees_subtitle',
+        icon: GitBranch,
+        items: [
+            {
+                tab: 'heritage',
+                labelKey: 'nav.heritage_full',
+                descKey: 'nav.desc.heritage',
+                icon: Sparkles,
+                iconBoxClass:
+                    'border border-slate-700 bg-slate-900 text-amber-400 dark:bg-slate-800',
+                badgeKey: 'nav.classic',
+            },
+            {
+                tab: 'tree',
+                labelKey: 'nav.tree',
+                descKey: 'nav.desc.tree',
+                icon: GitBranch,
+                iconBoxClass: 'bg-indigo-600 text-white',
+            },
+            {
+                tab: 'fan',
+                labelKey: 'nav.fan',
+                descKey: 'nav.desc.fan',
+                icon: PieChart,
+                iconBoxClass: 'bg-sky-600 text-white',
+            },
+        ],
+    },
+    {
+        id: 'explore',
+        labelKey: 'nav.group.explore',
+        titleKey: 'nav.group.explore_title',
+        subtitleKey: 'nav.group.explore_subtitle',
+        icon: Compass,
+        items: [
+            {
+                tab: 'search',
+                labelKey: 'nav.search',
+                descKey: 'nav.desc.search',
+                icon: Search,
+                iconBoxClass: 'bg-indigo-600 text-white',
+            },
+            {
+                tab: 'directory',
+                labelKey: 'nav.directory',
+                descKey: 'nav.desc.directory',
+                icon: Users,
+                iconBoxClass: 'bg-purple-600 text-white',
+            },
+            {
+                tab: 'media',
+                labelKey: 'nav.media',
+                descKey: 'nav.desc.media',
+                icon: ImageIcon,
+                iconBoxClass: 'bg-rose-600 text-white',
+            },
+        ],
+    },
+    {
+        id: 'reports',
+        labelKey: 'nav.group.reports',
+        titleKey: 'nav.group.reports_title',
+        subtitleKey: 'nav.group.reports_subtitle',
+        icon: BarChart2,
+        items: [
+            {
+                tab: 'relationship',
+                labelKey: 'nav.relationship_full',
+                descKey: 'nav.desc.relationship',
+                icon: GitFork,
+                iconBoxClass:
+                    'bg-gradient-to-br from-indigo-600 to-purple-600 text-white',
+            },
+            {
+                tab: 'lineage',
+                labelKey: 'nav.lineage',
+                descKey: 'nav.desc.lineage',
+                icon: Network,
+                iconBoxClass: 'bg-indigo-700 text-white',
+            },
+            {
+                tab: 'stats',
+                labelKey: 'nav.stats',
+                descKey: 'nav.desc.stats',
+                icon: BarChart2,
+                iconBoxClass: 'bg-amber-600 text-white',
+            },
+            {
+                tab: 'text',
+                labelKey: 'nav.text',
+                descKey: 'nav.desc.text',
+                icon: FileText,
+                iconBoxClass: 'bg-emerald-600 text-white',
+            },
+        ],
+    },
+];
+
 const currentRootPersonId = ref<string | null>(getInitialFocusId());
-const showReportsModal = ref(false);
+const activeMenuGroup = ref<MenuGroupId | null>(null);
 const isMobileMenuOpen = ref(false);
+
+const currentMenuGroup = computed(
+    () =>
+        menuGroups.find((group) => group.id === activeMenuGroup.value) ?? null,
+);
+
+const isGroupActive = (group: MenuGroup) =>
+    group.items.some((item) => item.tab === activeTab.value);
+
+const openMenuGroup = (groupId: MenuGroupId) => {
+    activeMenuGroup.value =
+        activeMenuGroup.value === groupId ? null : groupId;
+};
 
 const changeRootPerson = (id: string) => {
     currentRootPersonId.value = id;
@@ -190,20 +340,10 @@ const openInTree = (id: string) => {
     selectedPersonId.value = null;
 };
 
-const switchTab = (
-    tab:
-        | 'tree'
-        | 'heritage'
-        | 'fan'
-        | 'text'
-        | 'directory'
-        | 'media'
-        | 'stats'
-        | 'lineage'
-        | 'relationship',
-) => {
+const switchTab = (tab: TabType) => {
     activeTab.value = tab;
-    showReportsModal.value = false;
+    activeMenuGroup.value = null;
+    isMobileMenuOpen.value = false;
 };
 </script>
 
@@ -243,86 +383,35 @@ const switchTab = (
                     </div>
                 </div>
 
-                <!-- Desktop Navigation Tabs (Hidden on mobile < md) -->
+                <!-- Desktop Grouped Navigation (Hidden on mobile < md) -->
                 <nav
                     class="hidden items-center gap-1 rounded-2xl border border-slate-300/80 bg-slate-200/80 p-1.5 text-xs font-bold md:flex dark:border-slate-800 dark:bg-slate-950/80"
                 >
                     <button
-                        @click="activeTab = 'heritage'"
-                        class="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 transition-colors sm:px-4"
+                        v-for="group in menuGroups"
+                        :key="group.id"
+                        @click="openMenuGroup(group.id)"
+                        class="flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 transition-colors"
                         :class="
-                            activeTab === 'heritage'
+                            isGroupActive(group) || activeMenuGroup === group.id
                                 ? 'bg-indigo-600 text-white shadow-md'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                                : 'text-slate-600 hover:bg-slate-300/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-200'
                         "
+                        :aria-expanded="activeMenuGroup === group.id"
                     >
-                        <Sparkles class="h-4 w-4 text-amber-300" />
-                        <span>{{ t('nav.heritage') }}</span>
-                    </button>
-                    <button
-                        @click="activeTab = 'tree'"
-                        class="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 transition-colors sm:px-4"
-                        :class="
-                            activeTab === 'tree'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        "
-                    >
-                        <GitBranch class="h-4 w-4" />
-                        <span>{{ t('nav.tree') }}</span>
-                    </button>
-                    <button
-                        @click="activeTab = 'relationship'"
-                        class="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 transition-colors sm:px-4"
-                        :class="
-                            activeTab === 'relationship'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        "
-                    >
-                        <GitFork class="h-4 w-4" />
-                        <span>{{ t('nav.relationship') }}</span>
-                    </button>
-                    <button
-                        @click="activeTab = 'directory'"
-                        class="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 transition-colors sm:px-4"
-                        :class="
-                            activeTab === 'directory'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        "
-                    >
-                        <Users class="h-4 w-4" />
-                        <span>{{ t('nav.directory') }}</span>
-                    </button>
-                    <button
-                        @click="activeTab = 'media'"
-                        class="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 transition-colors sm:px-4"
-                        :class="
-                            activeTab === 'media'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        "
-                    >
-                        <ImageIcon class="h-4 w-4" />
-                        <span>{{ t('nav.media') }}</span>
+                        <component :is="group.icon" class="h-4 w-4" />
+                        <span>{{ t(group.labelKey) }}</span>
+                        <ChevronDown
+                            class="h-3.5 w-3.5 opacity-75 transition-transform duration-150"
+                            :class="
+                                activeMenuGroup === group.id ? 'rotate-180' : ''
+                            "
+                        />
                     </button>
                 </nav>
 
-                <!-- Right Section: Views & Reports, Theme Switcher, Mobile Burger Button, Desktop User & Logout -->
+                <!-- Right Section: Language, Theme Switcher, Mobile Burger Button, Desktop User & Logout -->
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Views & Reports Button (Desktop) -->
-                    <button
-                        @click="showReportsModal = true"
-                        class="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-xs transition-all hover:bg-indigo-100 sm:inline-flex dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/80"
-                        :title="t('nav.reports_subtitle')"
-                    >
-                        <BarChart2
-                            class="h-4 w-4 text-indigo-600 dark:text-indigo-400"
-                        />
-                        <span>{{ t('nav.reports') }}</span>
-                    </button>
-
                     <!-- Language Switcher -->
                     <LocaleSwitcher />
 
@@ -416,193 +505,42 @@ const switchTab = (
                     {{ t('nav.navigation_and_views') }}
                 </div>
 
-                <div class="grid grid-cols-1 gap-1.5">
-                    <button
-                        @click="
-                            activeTab = 'heritage';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'heritage'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
+                <div class="space-y-3">
+                    <div
+                        v-for="group in menuGroups"
+                        :key="group.id"
+                        class="space-y-1.5"
                     >
-                        <div class="flex items-center gap-3">
-                            <Sparkles class="h-4 w-4 text-amber-300" />
-                            <span>{{ t('nav.heritage_full') }}</span>
+                        <div
+                            class="flex items-center gap-2 px-2 text-[10px] font-extrabold tracking-wider text-slate-400 uppercase dark:text-slate-500"
+                        >
+                            <component :is="group.icon" class="h-3.5 w-3.5" />
+                            <span>{{ t(group.labelKey) }}</span>
                         </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
 
-                    <button
-                        @click="
-                            activeTab = 'tree';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'tree'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <GitBranch class="h-4 w-4 text-indigo-400" />
-                            <span>{{ t('nav.tree') }}</span>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button
+                                v-for="item in group.items"
+                                :key="item.tab"
+                                @click="switchTab(item.tab)"
+                                class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-xs font-bold transition-all"
+                                :class="
+                                    activeTab === item.tab
+                                        ? 'bg-indigo-600 text-white shadow-md'
+                                        : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                                "
+                            >
+                                <div class="flex items-center gap-3">
+                                    <component
+                                        :is="item.icon"
+                                        class="h-4 w-4"
+                                    />
+                                    <span>{{ t(item.labelKey) }}</span>
+                                </div>
+                                <ChevronRight class="h-4 w-4 opacity-50" />
+                            </button>
                         </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            activeTab = 'relationship';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'relationship'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <GitFork class="h-4 w-4 text-emerald-400" />
-                            <span>{{ t('nav.relationship_full') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            activeTab = 'lineage';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'lineage'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <Network class="h-4 w-4 text-indigo-400" />
-                            <span>{{ t('nav.lineage') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            activeTab = 'stats';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'stats'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <BarChart2 class="h-4 w-4 text-amber-400" />
-                            <span>{{ t('nav.stats') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            activeTab = 'fan';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'fan'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <PieChart class="h-4 w-4 text-sky-400" />
-                            <span>{{ t('nav.fan') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            activeTab = 'text';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'text'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <FileText class="h-4 w-4 text-emerald-400" />
-                            <span>{{ t('nav.text') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            activeTab = 'directory';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'directory'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <Users class="h-4 w-4 text-purple-400" />
-                            <span>{{ t('nav.directory') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            activeTab = 'media';
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-xs font-bold transition-all"
-                        :class="
-                            activeTab === 'media'
-                                ? 'bg-indigo-600 text-white shadow-md'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                        "
-                    >
-                        <div class="flex items-center gap-3">
-                            <ImageIcon class="h-4 w-4 text-rose-400" />
-                            <span>{{ t('nav.media') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
-
-                    <button
-                        @click="
-                            showReportsModal = true;
-                            isMobileMenuOpen = false;
-                        "
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs font-bold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300"
-                    >
-                        <div class="flex items-center gap-3">
-                            <BarChart2
-                                class="h-4 w-4 text-indigo-600 dark:text-indigo-400"
-                            />
-                            <span>{{ t('nav.reports_dashboard') }}</span>
-                        </div>
-                        <ChevronRight class="h-4 w-4 opacity-50" />
-                    </button>
+                    </div>
                 </div>
 
                 <!-- Mobile User Section & Logout Button -->
@@ -711,6 +649,13 @@ const switchTab = (
                     @select-person="selectPerson"
                 />
 
+                <!-- Full-Text Simple & Advanced Search -->
+                <GedcomSearchView
+                    v-else-if="activeTab === 'search'"
+                    @select-person="selectPerson"
+                    @open-in-tree="openInTree"
+                />
+
                 <!-- Media Gallery Explorer -->
                 <GedcomMediaGallery
                     v-else-if="activeTab === 'media'"
@@ -728,11 +673,11 @@ const switchTab = (
             @open-in-tree="openInTree"
         />
 
-        <!-- Views & Reports Switcher Modal Drawer -->
+        <!-- Menu Group Submenu Modal -->
         <div
-            v-if="showReportsModal"
+            v-if="currentMenuGroup"
             class="fixed inset-0 z-50 flex animate-in items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm duration-150 fade-in"
-            @click.self="showReportsModal = false"
+            @click.self="activeMenuGroup = null"
         >
             <div
                 class="w-full max-w-2xl space-y-6 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
@@ -742,295 +687,70 @@ const switchTab = (
                         <div
                             class="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md"
                         >
-                            <BarChart2 class="h-5 w-5" />
+                            <component
+                                :is="currentMenuGroup.icon"
+                                class="h-5 w-5"
+                            />
                         </div>
                         <div>
                             <h2
                                 class="text-base font-extrabold text-slate-900 dark:text-white"
                             >
-                                {{ t('nav.reports_title') }}
+                                {{ t(currentMenuGroup.titleKey) }}
                             </h2>
                             <p
                                 class="text-xs text-slate-500 dark:text-slate-400"
                             >
-                                {{ t('nav.reports_subtitle') }}
+                                {{ t(currentMenuGroup.subtitleKey) }}
                             </p>
                         </div>
                     </div>
                     <button
-                        @click="showReportsModal = false"
+                        @click="activeMenuGroup = null"
                         class="cursor-pointer rounded-xl bg-slate-100 p-2 text-slate-400 transition-colors hover:text-slate-700 dark:bg-slate-800 dark:hover:text-white"
+                        :aria-label="t('common.close')"
                     >
                         <X class="h-5 w-5" />
                     </button>
                 </div>
 
-                <!-- View Switcher Cards Grid -->
+                <!-- Submenu Items Cards Grid -->
                 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                    <!-- Heritage Pedigree Chart Card -->
                     <button
-                        @click="switchTab('heritage')"
+                        v-for="item in currentMenuGroup.items"
+                        :key="item.tab"
+                        @click="switchTab(item.tab)"
                         class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
                         :class="
-                            activeTab === 'heritage'
+                            activeTab === item.tab
                                 ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
                                 : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
                         "
                     >
                         <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-amber-400 shadow-md transition-transform group-hover:scale-105 dark:bg-slate-800"
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-md transition-transform group-hover:scale-105"
+                            :class="item.iconBoxClass"
                         >
-                            <Sparkles class="h-5 w-5" />
+                            <component :is="item.icon" class="h-5 w-5" />
                         </div>
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <h3
                                     class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
                                 >
-                                    {{ t('nav.heritage_full') }}
+                                    {{ t(item.labelKey) }}
                                 </h3>
                                 <span
+                                    v-if="item.badgeKey"
                                     class="rounded-full border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-700 uppercase dark:text-amber-300"
                                 >
-                                    {{ t('nav.classic') }}
+                                    {{ t(item.badgeKey) }}
                                 </span>
                             </div>
                             <p
                                 class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                             >
-                                {{ t('nav.desc.heritage') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- Family Tree Card -->
-                    <button
-                        @click="switchTab('tree')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'tree'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <GitBranch class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.tree') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.tree') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- Full Ancestral Lineage Card -->
-                    <button
-                        @click="switchTab('lineage')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'lineage'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-700 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <Network class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.lineage') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.lineage') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- Relationship Finder Card -->
-                    <button
-                        @click="switchTab('relationship')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'relationship'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <GitFork class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.relationship_full') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.relationship') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- Statistics & Demographics Card -->
-                    <button
-                        @click="switchTab('stats')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'stats'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <BarChart2 class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.stats') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.stats') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- Ancestry Fan Chart Card -->
-                    <button
-                        @click="switchTab('fan')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'fan'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <PieChart class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.fan') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.fan') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- Printable Text Report Card -->
-                    <button
-                        @click="switchTab('text')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'text'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <FileText class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.text') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.text') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- People Directory Card -->
-                    <button
-                        @click="switchTab('directory')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'directory'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <Users class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.directory') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.directory') }}
-                            </p>
-                        </div>
-                    </button>
-
-                    <!-- Media Explorer Card -->
-                    <button
-                        @click="switchTab('media')"
-                        class="group flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all"
-                        :class="
-                            activeTab === 'media'
-                                ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40'
-                                : 'border-slate-200 bg-slate-50 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-700'
-                        "
-                    >
-                        <div
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-md transition-transform group-hover:scale-105"
-                        >
-                            <ImageIcon class="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3
-                                class="text-xs font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400"
-                            >
-                                {{ t('nav.media') }}
-                            </h3>
-                            <p
-                                class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
-                            >
-                                {{ t('nav.desc.media') }}
+                                {{ t(item.descKey) }}
                             </p>
                         </div>
                     </button>

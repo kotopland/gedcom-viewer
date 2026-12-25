@@ -6,6 +6,7 @@ use App\Mail\PersonContributionSubmittedMail;
 use App\Models\User;
 use App\Services\GedcomParserService;
 use App\Services\GedcomRelationshipService;
+use App\Services\GedcomSearchService;
 use App\Services\LineagePermissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -298,6 +299,45 @@ class GedcomController extends Controller
                 'last_page' => max(1, (int) ceil($total / $limit)),
             ],
         ]);
+    }
+
+    public function textSearch(
+        Request $request,
+        GedcomParserService $parser,
+        GedcomSearchService $searchService,
+        LineagePermissionService $lineageService
+    ): JsonResponse {
+        $data = $parser->getOrParseData();
+
+        $allowedIds = $lineageService->getAllowedPersonIds($request->user(), $data['individuals']);
+        $allowedMap = $allowedIds !== null ? array_flip($allowedIds) : null;
+
+        $params = [
+            'mode' => $request->input('mode', 'simple'),
+            'q' => $request->input('q', ''),
+            'exact_phrase' => $request->input('exact_phrase', ''),
+            'exclude_words' => $request->input('exclude_words', ''),
+            'given_name' => $request->input('given_name', ''),
+            'surname' => $request->input('surname', ''),
+            'place' => $request->input('place', ''),
+            'occupation' => $request->input('occupation', ''),
+            'notes' => $request->input('notes', ''),
+            'event_type' => $request->input('event_type', ''),
+            'gender' => $request->input('gender', ''),
+            'living_status' => $request->input('living_status', 'all'),
+            'birth_year_from' => $request->input('birth_year_from'),
+            'birth_year_to' => $request->input('birth_year_to'),
+            'death_year_from' => $request->input('death_year_from'),
+            'death_year_to' => $request->input('death_year_to'),
+            'has_media' => $request->boolean('has_media'),
+            'has_notes' => $request->boolean('has_notes'),
+            'fields' => $request->input('fields', []),
+            'sort' => $request->input('sort', 'relevance'),
+            'page' => $request->input('page', 1),
+            'limit' => $request->input('limit', 20),
+        ];
+
+        return response()->json($searchService->search($data, $params, $allowedMap));
     }
 
     public function person(Request $request, string $id, GedcomParserService $parser, LineagePermissionService $lineageService): JsonResponse

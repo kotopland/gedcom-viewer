@@ -44,6 +44,7 @@ Route::middleware(['auth', 'superuser.verified'])->group(function () {
 
     Route::prefix('api/gedcom')->group(function () {
         Route::get('/search', [GedcomController::class, 'search'])->name('gedcom.api.search');
+        Route::get('/text-search', [GedcomController::class, 'textSearch'])->name('gedcom.api.text-search');
         Route::get('/stats', [GedcomController::class, 'stats'])->name('gedcom.api.stats');
         Route::get('/person/{id}', [GedcomController::class, 'person'])->name('gedcom.api.person');
         Route::get('/person/{id}/portrait', [GedcomController::class, 'servePortrait'])->name('gedcom.api.person.portrait');
