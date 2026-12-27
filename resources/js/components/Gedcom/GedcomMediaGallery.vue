@@ -14,6 +14,7 @@ import {
 } from '@lucide/vue';
 import { ref, watch, onMounted } from 'vue';
 
+import GedcomZoomableImage from '@/components/Gedcom/GedcomZoomableImage.vue';
 import { useLocale } from '@/composables/useLocale';
 
 const { t } = useLocale();
@@ -307,23 +308,24 @@ onMounted(() => {
         <!-- Preview Modal -->
         <div
             v-if="activePreviewItem"
-            class="fixed inset-0 z-60 flex animate-in flex-col items-center justify-center bg-black/90 p-6 fade-in"
+            class="fixed inset-0 z-60 flex animate-in flex-col items-center justify-center bg-black/90 p-3 fade-in sm:p-6"
         >
             <button
                 @click="activePreviewItem = null"
-                class="absolute top-6 right-6 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20"
+                class="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20 sm:top-6 sm:right-6"
             >
                 <X class="h-6 w-6" />
             </button>
 
             <div
-                class="flex max-h-[85vh] w-full max-w-4xl flex-col items-center justify-center"
+                class="flex max-h-[90dvh] w-full max-w-4xl flex-col items-center justify-center"
             >
-                <img
+                <GedcomZoomableImage
                     v-if="activePreviewItem.category === 'photo'"
                     :src="activePreviewItem.url"
                     :alt="activePreviewItem.title"
-                    class="max-h-[65vh] max-w-full rounded-xl object-contain shadow-2xl"
+                    class="min-h-[45vh] max-h-[65dvh]"
+                    img-class="max-h-[65dvh] max-w-full rounded-xl object-contain shadow-2xl"
                 />
 
                 <iframe
