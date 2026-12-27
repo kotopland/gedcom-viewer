@@ -1,0 +1,17 @@
+{
+    "laravel-security-check": {
+        "enabled": true,
+        "PostToolUse": [
+            {
+                "matcher": "write_file|edit_file",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "./vendor/bin/phpstan analyse --memory-limit=512M --no-progress",
+                        "timeout": 30
+                    }
+                ]
+            }
+        ]
+    }
+}
