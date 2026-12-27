@@ -21,10 +21,12 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useLocale } from '@/composables/useLocale';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 import type { User } from '@/types/auth';
 
+const { t } = useLocale();
 const page = usePage();
 const currentUser = computed(() => page.props.auth?.user as User | undefined);
 
@@ -33,19 +35,19 @@ const mainNavItems = computed<NavItem[]>(() => {
 
     if (currentUser.value?.is_superuser) {
         items.push({
-            title: 'Dashboard',
+            title: t('ui.dashboard'),
             href: dashboard(),
             icon: LayoutGrid,
         });
         items.push({
-            title: 'User Management',
+            title: t('common.user_management'),
             href: '/admin/users',
             icon: Users,
         });
     }
 
     items.push({
-        title: 'Family Tree Archive',
+        title: t('app.title'),
         href: '/gedcom',
         icon: FolderArchive,
     });
@@ -53,18 +55,18 @@ const mainNavItems = computed<NavItem[]>(() => {
     return items;
 });
 
-const footerNavItems: NavItem[] = [
+const footerNavItems = computed<NavItem[]>(() => [
     {
-        title: 'Repository',
+        title: t('ui.repository'),
         href: 'https://github.com/laravel/vue-starter-kit',
         icon: FolderGit2,
     },
     {
-        title: 'Documentation',
+        title: t('ui.documentation'),
         href: 'https://laravel.com/docs/starter-kits#vue',
         icon: BookOpen,
     },
-];
+]);
 </script>
 
 <template>

@@ -30,10 +30,10 @@ import {
     nextTick,
     provide,
 } from 'vue';
+import { useLocale } from '@/composables/useLocale';
 import GedcomHeritageAncestorNode from './GedcomHeritageAncestorNode.vue';
 import GedcomHeritageDescendantNode from './GedcomHeritageDescendantNode.vue';
 import GedcomHeritageNode from './GedcomHeritageNode.vue';
-import { useLocale } from '@/composables/useLocale';
 
 const { t } = useLocale();
 
@@ -852,9 +852,11 @@ onUnmounted(() => {
                     <span
                         class="rounded-md bg-slate-200/80 px-1 text-[10px] font-medium text-slate-600 dark:bg-slate-700/60 dark:text-slate-400"
                     >
-                        {{ Math.round(zoomLevel * 100) }}% ({{
-                            ancestorLevels
-                        }}{{ t('heritage.ancestors_short') }} / {{ descendantLevels }}{{ t('heritage.descendants_short') }}{{
+                        {{ Math.round(zoomLevel * 100) }}% ({{ ancestorLevels
+                        }}{{ t('heritage.ancestors_short') }} /
+                        {{ descendantLevels
+                        }}{{ t('heritage.descendants_short')
+                        }}{{
                             showSiblings && treeData?.siblings?.length
                                 ? ` ${t('heritage.plus_siblings')}`
                                 : ''
@@ -961,7 +963,9 @@ onUnmounted(() => {
                             :title="
                                 includePdfPortraits
                                     ? t('heritage.export_pdf_title')
-                                    : t('heritage.export_pdf_no_portraits_title')
+                                    : t(
+                                          'heritage.export_pdf_no_portraits_title',
+                                      )
                             "
                         >
                             <Download
@@ -1037,15 +1041,21 @@ onUnmounted(() => {
                                             v-else
                                             class="h-3.5 w-3.5 text-amber-500"
                                         />
-                                        <span>{{ t('heritage.include_portraits') }}</span>
+                                        <span>{{
+                                            t('heritage.include_portraits')
+                                        }}</span>
                                     </div>
                                     <p
                                         class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                                     >
                                         {{
                                             includePdfPortraits
-                                                ? t('heritage.include_portraits_on')
-                                                : t('heritage.include_portraits_off')
+                                                ? t(
+                                                      'heritage.include_portraits_on',
+                                                  )
+                                                : t(
+                                                      'heritage.include_portraits_off',
+                                                  )
                                         }}
                                     </p>
                                 </div>
@@ -1056,13 +1066,11 @@ onUnmounted(() => {
                                 v-if="excludedPortraitIds.size > 0"
                                 class="mt-1 flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
                             >
-                                <span
-                                    >{{
-                                        t('heritage.excluded_count', {
-                                            count: excludedPortraitIds.size,
-                                        })
-                                    }}</span
-                                >
+                                <span>{{
+                                    t('heritage.excluded_count', {
+                                        count: excludedPortraitIds.size,
+                                    })
+                                }}</span>
                                 <button
                                     @click="clearAllExcluded"
                                     class="cursor-pointer text-[10px] font-bold underline hover:text-amber-950 dark:hover:text-amber-100"
@@ -1084,18 +1092,18 @@ onUnmounted(() => {
                                     <Image
                                         class="h-3.5 w-3.5 shrink-0 text-emerald-500"
                                     />
-                                    <span class="flex-1 truncate"
-                                        >{{ t('heritage.export_with_portraits') }}</span
-                                    >
+                                    <span class="flex-1 truncate">{{
+                                        t('heritage.export_with_portraits')
+                                    }}</span>
                                 </button>
                                 <button
                                     @click="exportToPdf(false)"
                                     class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-amber-700 transition-colors hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
                                 >
                                     <ImageOff class="h-3.5 w-3.5 shrink-0" />
-                                    <span class="flex-1 truncate"
-                                        >{{ t('heritage.export_without_portraits') }}</span
-                                    >
+                                    <span class="flex-1 truncate">{{
+                                        t('heritage.export_without_portraits')
+                                    }}</span>
                                 </button>
                             </div>
                         </div>
@@ -1151,7 +1159,9 @@ onUnmounted(() => {
                         class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
                         <ArrowUp class="h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                        <span class="hidden sm:inline">{{ t('tree.ancestors_label') }}</span>
+                        <span class="hidden sm:inline">{{
+                            t('tree.ancestors_label')
+                        }}</span>
                         <div
                             class="flex items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
                         >
@@ -1172,16 +1182,36 @@ onUnmounted(() => {
                                 v-model.number="ancestorLevels"
                                 class="cursor-pointer border-none bg-transparent px-1.5 py-0.5 text-xs font-bold text-slate-800 focus:outline-hidden dark:text-slate-200"
                             >
-                                <option :value="0">{{ t('heritage.opt_hidden') }}</option>
-                                <option :value="1">{{ t('heritage.opt_anc_1') }}</option>
-                                <option :value="2">{{ t('heritage.opt_anc_2') }}</option>
-                                <option :value="3">{{ t('heritage.opt_anc_3') }}</option>
-                                <option :value="4">{{ t('heritage.opt_anc_4') }}</option>
-                                <option :value="5">{{ t('heritage.opt_anc_5') }}</option>
-                                <option :value="6">{{ t('heritage.opt_anc_6') }}</option>
-                                <option :value="7">{{ t('heritage.opt_anc_7') }}</option>
-                                <option :value="8">{{ t('heritage.opt_anc_8') }}</option>
-                                <option :value="10">{{ t('heritage.opt_10_gens') }}</option>
+                                <option :value="0">
+                                    {{ t('heritage.opt_hidden') }}
+                                </option>
+                                <option :value="1">
+                                    {{ t('heritage.opt_anc_1') }}
+                                </option>
+                                <option :value="2">
+                                    {{ t('heritage.opt_anc_2') }}
+                                </option>
+                                <option :value="3">
+                                    {{ t('heritage.opt_anc_3') }}
+                                </option>
+                                <option :value="4">
+                                    {{ t('heritage.opt_anc_4') }}
+                                </option>
+                                <option :value="5">
+                                    {{ t('heritage.opt_anc_5') }}
+                                </option>
+                                <option :value="6">
+                                    {{ t('heritage.opt_anc_6') }}
+                                </option>
+                                <option :value="7">
+                                    {{ t('heritage.opt_anc_7') }}
+                                </option>
+                                <option :value="8">
+                                    {{ t('heritage.opt_anc_8') }}
+                                </option>
+                                <option :value="10">
+                                    {{ t('heritage.opt_10_gens') }}
+                                </option>
                             </select>
                             <button
                                 @click="
@@ -1206,7 +1236,9 @@ onUnmounted(() => {
                         <ArrowDown
                             class="h-3.5 w-3.5 shrink-0 text-emerald-500"
                         />
-                        <span class="hidden sm:inline">{{ t('tree.descendants_label') }}</span>
+                        <span class="hidden sm:inline">{{
+                            t('tree.descendants_label')
+                        }}</span>
                         <div
                             class="flex items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
                         >
@@ -1227,16 +1259,36 @@ onUnmounted(() => {
                                 v-model.number="descendantLevels"
                                 class="cursor-pointer border-none bg-transparent px-1.5 py-0.5 text-xs font-bold text-slate-800 focus:outline-hidden dark:text-slate-200"
                             >
-                                <option :value="0">{{ t('heritage.opt_hidden') }}</option>
-                                <option :value="1">{{ t('heritage.opt_desc_1') }}</option>
-                                <option :value="2">{{ t('heritage.opt_desc_2') }}</option>
-                                <option :value="3">{{ t('heritage.opt_desc_3') }}</option>
-                                <option :value="4">{{ t('heritage.opt_desc_4') }}</option>
-                                <option :value="5">{{ t('heritage.opt_desc_5') }}</option>
-                                <option :value="6">{{ t('heritage.opt_desc_6') }}</option>
-                                <option :value="7">{{ t('heritage.opt_desc_7') }}</option>
-                                <option :value="8">{{ t('heritage.opt_desc_8') }}</option>
-                                <option :value="10">{{ t('heritage.opt_10_gens') }}</option>
+                                <option :value="0">
+                                    {{ t('heritage.opt_hidden') }}
+                                </option>
+                                <option :value="1">
+                                    {{ t('heritage.opt_desc_1') }}
+                                </option>
+                                <option :value="2">
+                                    {{ t('heritage.opt_desc_2') }}
+                                </option>
+                                <option :value="3">
+                                    {{ t('heritage.opt_desc_3') }}
+                                </option>
+                                <option :value="4">
+                                    {{ t('heritage.opt_desc_4') }}
+                                </option>
+                                <option :value="5">
+                                    {{ t('heritage.opt_desc_5') }}
+                                </option>
+                                <option :value="6">
+                                    {{ t('heritage.opt_desc_6') }}
+                                </option>
+                                <option :value="7">
+                                    {{ t('heritage.opt_desc_7') }}
+                                </option>
+                                <option :value="8">
+                                    {{ t('heritage.opt_desc_8') }}
+                                </option>
+                                <option :value="10">
+                                    {{ t('heritage.opt_10_gens') }}
+                                </option>
                             </select>
                             <button
                                 @click="
@@ -1300,7 +1352,9 @@ onUnmounted(() => {
                             v-model="searchInput"
                             @input="handleSearch"
                             type="text"
-                            :placeholder="t('heritage.change_focus_placeholder')"
+                            :placeholder="
+                                t('heritage.change_focus_placeholder')
+                            "
                             class="w-full rounded-xl border border-slate-300 bg-slate-100 py-1.5 pr-3 pl-8 text-xs font-medium text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                     </div>
@@ -1324,7 +1378,8 @@ onUnmounted(() => {
                             <span
                                 class="ml-2 shrink-0 text-[10px] text-slate-400"
                             >
-                                {{ t('common.born_short') }}{{ p.birth_year || '?' }}
+                                {{ t('common.born_short')
+                                }}{{ p.birth_year || '?' }}
                             </span>
                         </button>
                     </div>

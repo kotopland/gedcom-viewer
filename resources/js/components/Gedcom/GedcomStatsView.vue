@@ -121,11 +121,17 @@ onMounted(() => {
                     <div
                         class="flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400"
                     >
-                        <span>{{ t('stats.males_count', { count: statsData.totals?.males || 0 }) }}</span>
+                        <span>{{
+                            t('stats.males_count', {
+                                count: statsData.totals?.males || 0,
+                            })
+                        }}</span>
                         <span>•</span>
-                        <span
-                            >{{ t('stats.females_count', { count: statsData.totals?.females || 0 }) }}</span
-                        >
+                        <span>{{
+                            t('stats.females_count', {
+                                count: statsData.totals?.females || 0,
+                            })
+                        }}</span>
                     </div>
                 </div>
 
@@ -195,9 +201,9 @@ onMounted(() => {
                         {{
                             statsData.generations_span?.total_years_span || '—'
                         }}
-                        <span class="text-xs font-bold text-slate-400"
-                            >{{ t('stats.yrs_short') }}</span
-                        >
+                        <span class="text-xs font-bold text-slate-400">{{
+                            t('stats.yrs_short')
+                        }}</span>
                     </div>
                     <div
                         class="text-[10px] font-semibold text-slate-500 dark:text-slate-400"
@@ -263,7 +269,11 @@ onMounted(() => {
                             {{ t('stats.lived_prefix') }}
                             <span
                                 class="text-sm font-black text-indigo-600 dark:text-indigo-400"
-                                >{{ t('stats.age_years', { age: statsData.oldest_person.age }) }}</span
+                                >{{
+                                    t('stats.age_years', {
+                                        age: statsData.oldest_person.age,
+                                    })
+                                }}</span
                             >
                             ({{ statsData.oldest_person.birth_year }} –
                             {{ statsData.oldest_person.death_year }})
@@ -288,7 +298,8 @@ onMounted(() => {
                         >
                             {{
                                 t('stats.age_gap_yrs', {
-                                    years: statsData.biggest_age_difference_couple
+                                    years: statsData
+                                        .biggest_age_difference_couple
                                         .age_difference,
                                 })
                             }}
@@ -340,7 +351,8 @@ onMounted(() => {
                                 <div
                                     class="text-[10px] text-slate-500 dark:text-slate-400"
                                 >
-                                    {{ t('common.born_short') }}{{
+                                    {{ t('common.born_short')
+                                    }}{{
                                         statsData.biggest_age_difference_couple
                                             .husband.birth_year
                                     }}
@@ -392,7 +404,8 @@ onMounted(() => {
                                 <div
                                     class="text-[10px] text-slate-500 dark:text-slate-400"
                                 >
-                                    {{ t('common.born_short') }}{{
+                                    {{ t('common.born_short')
+                                    }}{{
                                         statsData.biggest_age_difference_couple
                                             .wife.birth_year
                                     }}
@@ -418,9 +431,9 @@ onMounted(() => {
                             />
                             {{ t('stats.top_surnames') }}
                         </h3>
-                        <span class="text-xs font-bold text-slate-400"
-                            >{{ t('stats.frequency') }}</span
-                        >
+                        <span class="text-xs font-bold text-slate-400">{{
+                            t('stats.frequency')
+                        }}</span>
                     </div>
 
                     <div class="space-y-2.5">
@@ -440,7 +453,11 @@ onMounted(() => {
                             <span
                                 class="rounded-lg bg-indigo-100 px-2 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
                             >
-                                {{ t('stats.people_count', { count: item.count }) }}
+                                {{
+                                    t('stats.people_count', {
+                                        count: item.count,
+                                    })
+                                }}
                             </span>
                         </div>
                     </div>
@@ -459,9 +476,9 @@ onMounted(() => {
                             />
                             {{ t('stats.top_countries') }}
                         </h3>
-                        <span class="text-xs font-bold text-slate-400"
-                            >{{ t('stats.locations') }}</span
-                        >
+                        <span class="text-xs font-bold text-slate-400">{{
+                            t('stats.locations')
+                        }}</span>
                     </div>
 
                     <div class="space-y-2.5">
@@ -480,7 +497,11 @@ onMounted(() => {
                             <span
                                 class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
                             >
-                                {{ t('stats.events_count', { count: item.count }) }}
+                                {{
+                                    t('stats.events_count', {
+                                        count: item.count,
+                                    })
+                                }}
                             </span>
                         </div>
                     </div>
@@ -499,9 +520,9 @@ onMounted(() => {
                             />
                             {{ t('stats.top_places') }}
                         </h3>
-                        <span class="text-xs font-bold text-slate-400"
-                            >{{ t('stats.events') }}</span
-                        >
+                        <span class="text-xs font-bold text-slate-400">{{
+                            t('stats.events')
+                        }}</span>
                     </div>
 
                     <div class="space-y-2.5">
@@ -554,7 +575,9 @@ onMounted(() => {
                             class="text-xl font-black text-indigo-600 dark:text-indigo-400"
                         >
                             {{ statsData.lifespan_averages.overall || '—' }}
-                            <span class="text-xs font-normal">{{ t('stats.years') }}</span>
+                            <span class="text-xs font-normal">{{
+                                t('stats.years')
+                            }}</span>
                         </div>
                         <div
                             class="mt-0.5 text-[10px] font-bold text-slate-400 uppercase"
@@ -568,7 +591,9 @@ onMounted(() => {
                             class="text-xl font-black text-blue-600 dark:text-blue-400"
                         >
                             {{ statsData.lifespan_averages.male || '—' }}
-                            <span class="text-xs font-normal">{{ t('stats.years') }}</span>
+                            <span class="text-xs font-normal">{{
+                                t('stats.years')
+                            }}</span>
                         </div>
                         <div
                             class="mt-0.5 text-[10px] font-bold text-slate-400 uppercase"
@@ -582,7 +607,9 @@ onMounted(() => {
                             class="text-xl font-black text-pink-600 dark:text-pink-400"
                         >
                             {{ statsData.lifespan_averages.female || '—' }}
-                            <span class="text-xs font-normal">{{ t('stats.years') }}</span>
+                            <span class="text-xs font-normal">{{
+                                t('stats.years')
+                            }}</span>
                         </div>
                         <div
                             class="mt-0.5 text-[10px] font-bold text-slate-400 uppercase"

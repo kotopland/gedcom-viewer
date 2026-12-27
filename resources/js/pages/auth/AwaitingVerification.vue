@@ -114,7 +114,9 @@ const checkStatus = () => {
                             : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
                     "
                 >
-                    {{ isVerified ? t('admin.verified') : t('admin.unverified') }}
+                    {{
+                        isVerified ? t('admin.verified') : t('admin.unverified')
+                    }}
                 </span>
             </div>
 
@@ -163,7 +165,11 @@ const checkStatus = () => {
                             : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
                     "
                 >
-                    {{ hasStartPerson ? t('auth.assigned') : t('admin.unverified') }}
+                    {{
+                        hasStartPerson
+                            ? t('auth.assigned')
+                            : t('admin.unverified')
+                    }}
                 </span>
             </div>
         </div>

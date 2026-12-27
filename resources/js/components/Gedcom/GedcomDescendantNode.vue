@@ -90,7 +90,9 @@ const emit = defineEmits<{
                                 v-if="person.birth_date || person.birth_year"
                                 class="truncate"
                             >
-                                <span class="font-bold opacity-75">{{ t('common.born_short') }}</span>
+                                <span class="font-bold opacity-75">{{
+                                    t('common.born_short')
+                                }}</span>
                                 {{ person.birth_date || person.birth_year }}
                             </div>
                             <div
@@ -115,7 +117,9 @@ const emit = defineEmits<{
                                 v-if="person.death_date || person.death_year"
                                 class="truncate"
                             >
-                                <span class="font-bold opacity-75">{{ t('common.died_short') }}</span>
+                                <span class="font-bold opacity-75">{{
+                                    t('common.died_short')
+                                }}</span>
                                 {{ person.death_date || person.death_year }}
                             </div>
                         </div>
@@ -178,9 +182,9 @@ const emit = defineEmits<{
                                         "
                                         class="truncate"
                                     >
-                                        <span class="font-bold opacity-75"
-                                            >{{ t('common.born_short') }}</span
-                                        >
+                                        <span class="font-bold opacity-75">{{
+                                            t('common.born_short')
+                                        }}</span>
                                         {{
                                             spouse.birth_date ||
                                             spouse.birth_year
@@ -198,7 +202,9 @@ const emit = defineEmits<{
                                                 'Civil Partnership' ||
                                             spouse.relationship_type ===
                                                 'Civil Partnership'
-                                                ? t('common.civil_partnership_short')
+                                                ? t(
+                                                      'common.civil_partnership_short',
+                                                  )
                                                 : t('common.married_short')
                                         }}</span>
                                         {{
@@ -213,9 +219,9 @@ const emit = defineEmits<{
                                         "
                                         class="truncate"
                                     >
-                                        <span class="font-bold opacity-75"
-                                            >{{ t('common.died_short') }}</span
-                                        >
+                                        <span class="font-bold opacity-75">{{
+                                            t('common.died_short')
+                                        }}</span>
                                         {{
                                             spouse.death_date ||
                                             spouse.death_year

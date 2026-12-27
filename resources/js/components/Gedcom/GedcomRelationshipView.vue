@@ -14,9 +14,8 @@ import {
 } from '@lucide/vue';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 
-import GedcomRelationshipPersonCard, {
-    type RelationshipPerson,
-} from '@/components/Gedcom/GedcomRelationshipPersonCard.vue';
+import GedcomRelationshipPersonCard from '@/components/Gedcom/GedcomRelationshipPersonCard.vue';
+import type { RelationshipPerson } from '@/components/Gedcom/GedcomRelationshipPersonCard.vue';
 import { useLocale } from '@/composables/useLocale';
 
 interface BranchStep {
@@ -297,8 +296,7 @@ const fetchRelationship = async () => {
 
         result.value = json as RelationshipResult;
     } catch (e: unknown) {
-        error.value =
-            e instanceof Error ? e.message : t('rel.error_calc');
+        error.value = e instanceof Error ? e.message : t('rel.error_calc');
         result.value = null;
     } finally {
         loading.value = false;

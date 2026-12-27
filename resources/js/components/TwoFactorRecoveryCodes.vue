@@ -11,8 +11,11 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useLocale } from '@/composables/useLocale';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
+
+const { t } = useLocale();
 
 const { recoveryCodesList, fetchRecoveryCodes, errors } = useTwoFactorAuth();
 const isRecoveryCodesVisible = ref<boolean>(false);
@@ -42,11 +45,10 @@ onMounted(async () => {
     <Card class="w-full">
         <CardHeader>
             <CardTitle class="flex gap-3">
-                <LockKeyhole class="size-4" />2FA recovery codes
+                <LockKeyhole class="size-4" />{{ t('twofa.recovery_title') }}
             </CardTitle>
             <CardDescription>
-                Recovery codes let you regain access if you lose your 2FA
-                device. Store them in a secure password manager.
+                {{ t('twofa.recovery_desc') }}
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -58,8 +60,11 @@ onMounted(async () => {
                         :is="isRecoveryCodesVisible ? EyeOff : Eye"
                         class="size-4"
                     />
-                    {{ isRecoveryCodesVisible ? 'Hide' : 'View' }} recovery
-                    codes
+                    {{
+                        isRecoveryCodesVisible
+                            ? t('twofa.hide_codes')
+                            : t('twofa.view_codes')
+                    }}
                 </Button>
 
                 <Form
@@ -75,7 +80,7 @@ onMounted(async () => {
                         type="submit"
                         :disabled="processing"
                     >
-                        <RefreshCw /> Regenerate codes
+                        <RefreshCw /> {{ t('twofa.regenerate') }}
                     </Button>
                 </Form>
             </div>
@@ -111,10 +116,11 @@ onMounted(async () => {
                         </div>
                     </div>
                     <p class="text-xs text-muted-foreground select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click
-                        <span class="font-bold">Regenerate codes</span> above.
+                        {{ t('twofa.recovery_hint_before') }}
+                        <span class="font-bold">{{
+                            t('twofa.regenerate')
+                        }}</span>
+                        {{ t('twofa.recovery_hint_after') }}
                     </p>
                 </div>
             </div>

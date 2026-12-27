@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>New GEDCOM Contribution</title>
+    <title>{{ __('New GEDCOM Contribution') }}</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -103,47 +103,47 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1 class="title">New Family Tree Contribution</h1>
-            <p class="subtitle">A user submitted a note or media file for a person in the GEDCOM viewer.</p>
+            <h1 class="title">{{ __('New Family Tree Contribution') }}</h1>
+            <p class="subtitle">{{ __('A user submitted a note or media file for a person in the GEDCOM viewer.') }}</p>
         </div>
 
         <div class="meta-box">
             <div class="meta-item">
-                <span class="meta-label">Submitted By:</span>
+                <span class="meta-label">{{ __('Submitted By:') }}</span>
                 <span class="meta-value">{{ $sender->name }} ({{ $sender->email }})</span>
             </div>
             <div class="meta-item">
-                <span class="meta-label">Person Target:</span>
-                <span class="meta-value">{{ $person['name'] ?? $person['id'] }} (ID: {{ $person['id'] }})</span>
+                <span class="meta-label">{{ __('Person Target:') }}</span>
+                <span class="meta-value">{{ $person['name'] ?? $person['id'] }} ({{ __('ID:') }} {{ $person['id'] }})</span>
             </div>
             @if(!empty($person['birth_date']) || !empty($person['death_date']))
             <div class="meta-item">
-                <span class="meta-label">Lifespan:</span>
-                <span class="meta-value">{{ $person['birth_date'] ?? '?' }} – {{ $person['death_date'] ?? 'Present/Unknown' }}</span>
+                <span class="meta-label">{{ __('Lifespan:') }}</span>
+                <span class="meta-value">{{ $person['birth_date'] ?? '?' }} – {{ $person['death_date'] ?? __('Present/Unknown') }}</span>
             </div>
             @endif
         </div>
 
         @if(!empty($note))
-        <h3 class="section-title">Submitted Note / Information</h3>
+        <h3 class="section-title">{{ __('Submitted Note / Information') }}</h3>
         <div class="note-content">{{ $note }}</div>
         @endif
 
         @if(!empty($mediaUrl))
-        <h3 class="section-title">Uploaded Media Attachment</h3>
+        <h3 class="section-title">{{ __('Uploaded Media Attachment') }}</h3>
         <p style="font-size: 14px; color: #94a3b8; margin-top: 0;">
-            File: <strong style="color: #ffffff;">{{ $mediaOriginalName ?? 'Attachment' }}</strong>
+            {{ __('File:') }} <strong style="color: #ffffff;">{{ $mediaOriginalName ?? __('Attachment') }}</strong>
         </p>
         <a href="{{ $mediaUrl }}" class="btn-download" target="_blank" rel="noopener noreferrer">
-            ⬇️ Download Attachment
+            ⬇️ {{ __('Download Attachment') }}
         </a>
         <p style="font-size: 12px; color: #64748b; margin-top: 12px; word-break: break-all;">
-            Direct URL: <a href="{{ $mediaUrl }}" style="color: #818cf8;">{{ $mediaUrl }}</a>
+            {{ __('Direct URL:') }} <a href="{{ $mediaUrl }}" style="color: #818cf8;">{{ $mediaUrl }}</a>
         </p>
         @endif
 
         <div class="footer">
-            Topland & Mikaelsen GEDCOM Viewer &bull; Superuser Notification System
+            {{ config('app.name', __('Family Tree Archive')) }} &bull; {{ __('Superuser Notification System') }}
         </div>
     </div>
 </body>

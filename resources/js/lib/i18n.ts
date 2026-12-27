@@ -460,12 +460,14 @@ export const translations: Record<Locale, TranslationDict> = {
         'tree.anc_badge_0': 'Ancestors Hidden',
         'tree.anc_badge_1': 'Ancestors (Parents)',
         'tree.anc_badge_2': 'Ancestors (Parents & Grandparents)',
-        'tree.anc_badge_3': 'Ancestors (Parents, Grandparents & Gt-Grandparents)',
+        'tree.anc_badge_3':
+            'Ancestors (Parents, Grandparents & Gt-Grandparents)',
         'tree.anc_badge_n': 'Ancestors ({n} Generations)',
         'tree.desc_badge_0': 'Descendants Hidden',
         'tree.desc_badge_1': 'Descendants (Children)',
         'tree.desc_badge_2': 'Descendants (Children & Grandchildren)',
-        'tree.desc_badge_3': 'Descendants (Children, Grandchildren & Gt-Grandchildren)',
+        'tree.desc_badge_3':
+            'Descendants (Children, Grandchildren & Gt-Grandchildren)',
         'tree.desc_badge_n': 'Descendants ({n} Generations)',
         'tree.opt_hide': '0 (Hide)',
         'tree.opt_parents': '1 (Parents)',
@@ -487,16 +489,22 @@ export const translations: Record<Locale, TranslationDict> = {
         'heritage.descendants_short': 'D',
         'heritage.plus_siblings': '+ Siblings',
         'heritage.view_person_details': 'View person details',
-        'heritage.enable_portrait_pdf': 'Enable portrait picture for PDF export',
-        'heritage.disable_portrait_pdf': 'Disable portrait picture for PDF export',
+        'heritage.enable_portrait_pdf':
+            'Enable portrait picture for PDF export',
+        'heritage.disable_portrait_pdf':
+            'Disable portrait picture for PDF export',
         'heritage.marriage': 'Marriage',
         'heritage.civil_partnership': 'Civil Partnership',
-        'heritage.export_unavailable': 'Heritage tree is not available to export.',
-        'heritage.export_lib_error': 'PDF export libraries could not be initialized.',
+        'heritage.export_unavailable':
+            'Heritage tree is not available to export.',
+        'heritage.export_lib_error':
+            'PDF export libraries could not be initialized.',
         'heritage.export_failed': 'Failed to generate PDF: {error}',
         'heritage.export_pdf_title': 'Export High-Resolution A3 PDF Chart',
-        'heritage.export_pdf_no_portraits_title': 'Export A3 PDF Chart (without portraits)',
-        'heritage.pdf_options_title': 'A3 PDF Export Options (Portraits on/off)',
+        'heritage.export_pdf_no_portraits_title':
+            'Export A3 PDF Chart (without portraits)',
+        'heritage.pdf_options_title':
+            'A3 PDF Export Options (Portraits on/off)',
         'heritage.exporting': 'Exporting...',
         'heritage.pdf_a3': 'PDF (A3)',
         'heritage.portraits_disabled_pdf': 'Portraits disabled for PDF',
@@ -505,7 +513,8 @@ export const translations: Record<Locale, TranslationDict> = {
         'heritage.portraits_off': 'Portraits Off',
         'heritage.include_portraits': 'Include portraits',
         'heritage.include_portraits_on': 'Export with portrait photos included',
-        'heritage.include_portraits_off': 'Disable portrait photos in PDF export (clean silhouette)',
+        'heritage.include_portraits_off':
+            'Disable portrait photos in PDF export (clean silhouette)',
         'heritage.excluded_count': '{count} individual photo(s) disabled',
         'heritage.export_with_portraits': 'Export A3 with portraits',
         'heritage.export_without_portraits': 'Export A3 without portraits',
@@ -738,7 +747,8 @@ export const translations: Record<Locale, TranslationDict> = {
             'The uploaded file exceeds the server max upload limit (413 Content Too Large). Please increase upload_max_filesize / post_max_size in php.ini and client_max_body_size in Nginx.',
         'dashboard.err_server':
             'Server error ({status} {statusText}). The file may be exceeding server upload limits.',
-        'dashboard.ged_success': 'GEDCOM file uploaded and parsed successfully.',
+        'dashboard.ged_success':
+            'GEDCOM file uploaded and parsed successfully.',
         'dashboard.ged_failed': 'Failed to upload GEDCOM file.',
         'dashboard.ged_unexpected':
             'An unexpected error occurred during file upload.',
@@ -759,7 +769,8 @@ export const translations: Record<Locale, TranslationDict> = {
         'dashboard.select_faces_label': 'Select faces.json File',
         'dashboard.uploading_faces': 'Uploading & Applying Faces...',
         'dashboard.upload_faces_btn': 'Upload & Apply Faces',
-        'dashboard.err_select_faces': 'Please select a faces.json file to upload.',
+        'dashboard.err_select_faces':
+            'Please select a faces.json file to upload.',
         'dashboard.faces_success':
             'Face tags uploaded and applied successfully!',
         'dashboard.faces_failed': 'Failed to upload faces.json file.',
@@ -1082,7 +1093,8 @@ export const translations: Record<Locale, TranslationDict> = {
         'search.surname': 'Etternavn',
         'search.surname_placeholder': 'f.eks. Topland',
         'search.place': 'Sted',
-        'search.place_placeholder': 'Fødsels-, døds-, begravelses- eller hendelsessted...',
+        'search.place_placeholder':
+            'Fødsels-, døds-, begravelses- eller hendelsessted...',
         'search.occupation': 'Yrke',
         'search.occupation_placeholder': 'f.eks. Lærer, Smed...',
         'search.notes': 'Notater og historier',
@@ -1183,7 +1195,8 @@ export const translations: Record<Locale, TranslationDict> = {
             'Send inn rettelser, historier eller bilder for {name}. Dette lagres og sendes på e-post til administratoren.',
         'modal.your_name': 'Ditt navn',
         'modal.your_email': 'Din e-post',
-        'modal.message_note': 'Notat / Detaljer (Valgfritt hvis du laster opp en fil)',
+        'modal.message_note':
+            'Notat / Detaljer (Valgfritt hvis du laster opp en fil)',
         'modal.message_placeholder':
             'Legg til fakta, rettelser av fødsels-/dødssted, notater eller minner...',
         'modal.attach_file': 'Last opp mediefil (Valgfritt)',
@@ -1343,7 +1356,8 @@ export const translations: Record<Locale, TranslationDict> = {
         'tree.anc_badge_0': 'Forfedre skjult',
         'tree.anc_badge_1': 'Forfedre (Foreldre)',
         'tree.anc_badge_2': 'Forfedre (Foreldre og besteforeldre)',
-        'tree.anc_badge_3': 'Forfedre (Foreldre, besteforeldre og oldeforeldre)',
+        'tree.anc_badge_3':
+            'Forfedre (Foreldre, besteforeldre og oldeforeldre)',
         'tree.anc_badge_n': 'Forfedre ({n} generasjoner)',
         'tree.desc_badge_0': 'Etterkommere skjult',
         'tree.desc_badge_1': 'Etterkommere (Barn)',
@@ -1371,15 +1385,20 @@ export const translations: Record<Locale, TranslationDict> = {
         'heritage.plus_siblings': '+ Søsken',
         'heritage.view_person_details': 'Vis persondetaljer',
         'heritage.enable_portrait_pdf': 'Aktiver portrettbilde for PDF-eksport',
-        'heritage.disable_portrait_pdf': 'Deaktiver portrettbilde for PDF-eksport',
+        'heritage.disable_portrait_pdf':
+            'Deaktiver portrettbilde for PDF-eksport',
         'heritage.marriage': 'Ekteskap',
         'heritage.civil_partnership': 'Partnerskap',
-        'heritage.export_unavailable': 'Anetavlen er ikke tilgjengelig for eksport.',
-        'heritage.export_lib_error': 'PDF-eksportbibliotekene kunne ikke lastes.',
+        'heritage.export_unavailable':
+            'Anetavlen er ikke tilgjengelig for eksport.',
+        'heritage.export_lib_error':
+            'PDF-eksportbibliotekene kunne ikke lastes.',
         'heritage.export_failed': 'Kunne ikke generere PDF: {error}',
         'heritage.export_pdf_title': 'Eksporter høyoppløselig A3 PDF-anetavle',
-        'heritage.export_pdf_no_portraits_title': 'Eksporter A3 PDF-anetavle (uten portretter)',
-        'heritage.pdf_options_title': 'Alternativer for A3 PDF-eksport (portretter av/på)',
+        'heritage.export_pdf_no_portraits_title':
+            'Eksporter A3 PDF-anetavle (uten portretter)',
+        'heritage.pdf_options_title':
+            'Alternativer for A3 PDF-eksport (portretter av/på)',
         'heritage.exporting': 'Eksporterer...',
         'heritage.pdf_a3': 'PDF (A3)',
         'heritage.portraits_disabled_pdf': 'Portretter deaktivert for PDF',
@@ -1387,8 +1406,10 @@ export const translations: Record<Locale, TranslationDict> = {
         'heritage.pdf_options': 'A3 PDF-eksportvalg',
         'heritage.portraits_off': 'Portretter av',
         'heritage.include_portraits': 'Inkluder portretter',
-        'heritage.include_portraits_on': 'Eksporter med portrettbilder inkludert',
-        'heritage.include_portraits_off': 'Skjul portrettbilder i PDF-eksport (ren silhuett)',
+        'heritage.include_portraits_on':
+            'Eksporter med portrettbilder inkludert',
+        'heritage.include_portraits_off':
+            'Skjul portrettbilder i PDF-eksport (ren silhuett)',
         'heritage.excluded_count': '{count} enkeltbilde(r) skjult',
         'heritage.export_with_portraits': 'Eksporter A3 med portretter',
         'heritage.export_without_portraits': 'Eksporter A3 uten portretter',
@@ -1414,7 +1435,8 @@ export const translations: Record<Locale, TranslationDict> = {
         'heritage.opt_desc_7': '7 gen. (4x tippoldebarn)',
         'heritage.opt_desc_8': '8 gen. (5x tippoldebarn)',
         'heritage.opt_10_gens': '10 generasjoner',
-        'heritage.toggle_siblings': 'Vis eller skjul søsken og deres etterkommere',
+        'heritage.toggle_siblings':
+            'Vis eller skjul søsken og deres etterkommere',
         'heritage.change_focus_placeholder': 'Bytt fokusperson...',
         'heritage.loading_generations': 'Laster generasjoner...',
 
@@ -1564,7 +1586,8 @@ export const translations: Record<Locale, TranslationDict> = {
         'auth.setup_requirements': 'Status for oppsettskrav',
         'auth.admin_verification': 'Administratorgodkjenning',
         'auth.verified_by_admin': 'Godkjent av administrator',
-        'auth.awaiting_admin_approval': 'Venter på godkjenning fra administrator',
+        'auth.awaiting_admin_approval':
+            'Venter på godkjenning fra administrator',
         'auth.lineage_assignment': 'Tildeling av startperson i treet',
         'auth.lineage_assigned': 'Startperson i slektstreet er tildelt',
         'auth.awaiting_lineage': 'Venter på tildeling av startperson',
@@ -1686,7 +1709,8 @@ export const translations: Record<Locale, TranslationDict> = {
         'settings.new_password': 'Nytt passord',
         'settings.appearance': 'Utseende',
         'settings.appearance_settings': 'Utseendeinnstillinger',
-        'settings.appearance_desc': 'Oppdater utseendeinnstillingene for kontoen din',
+        'settings.appearance_desc':
+            'Oppdater utseendeinnstillingene for kontoen din',
         'settings.theme_light': 'Lyst',
         'settings.theme_dark': 'Mørkt',
         'settings.theme_system': 'System',
@@ -1713,8 +1737,7 @@ export const translations: Record<Locale, TranslationDict> = {
         'passkey.remove_desc':
             'Er du sikker på at du vil fjerne passnøkkelen «{name}»? Du vil ikke lenger kunne bruke den til å logge inn.',
         'passkey.removing': 'Fjerner...',
-        'passkey.not_supported':
-            'Passnøkler støttes ikke i denne nettleseren.',
+        'passkey.not_supported': 'Passnøkler støttes ikke i denne nettleseren.',
         'passkey.add': 'Legg til passnøkkel',
         'passkey.name_label': 'Navn på passnøkkel',
         'passkey.name_placeholder': 'f.eks. MacBook Pro, iPhone',

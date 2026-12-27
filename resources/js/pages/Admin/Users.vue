@@ -98,11 +98,15 @@ const deleteUser = (userId: number) => {
                         <tr>
                             <th class="px-4 py-3">{{ t('admin.col_user') }}</th>
                             <th class="px-4 py-3">{{ t('admin.col_role') }}</th>
-                            <th class="px-4 py-3">{{ t('admin.col_status') }}</th>
+                            <th class="px-4 py-3">
+                                {{ t('admin.col_status') }}
+                            </th>
                             <th class="px-4 py-3">
                                 {{ t('admin.col_start_person') }}
                             </th>
-                            <th class="px-4 py-3">{{ t('admin.col_joined') }}</th>
+                            <th class="px-4 py-3">
+                                {{ t('admin.col_joined') }}
+                            </th>
                             <th class="px-4 py-3 text-right">
                                 {{ t('admin.col_actions') }}
                             </th>

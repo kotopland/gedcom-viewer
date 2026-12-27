@@ -3,7 +3,10 @@ import { Moon, Sun } from '@lucide/vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAppearance } from '@/composables/useAppearance';
+import { useLocale } from '@/composables/useLocale';
 import type { BreadcrumbItem } from '@/types';
+
+const { t } = useLocale();
 
 withDefaults(
     defineProps<{
@@ -37,8 +40,8 @@ const toggleTheme = () => {
             class="cursor-pointer rounded-xl border border-sidebar-border/60 bg-sidebar-accent/60 p-2 text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
             :title="
                 resolvedAppearance === 'dark'
-                    ? 'Switch to Light Mode'
-                    : 'Switch to Dark Mode'
+                    ? t('common.switch_to_light')
+                    : t('common.switch_to_dark')
             "
         >
             <Sun

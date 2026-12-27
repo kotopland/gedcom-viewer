@@ -47,7 +47,7 @@ class UserController extends Controller
     {
         $user->update(['is_verified' => true]);
 
-        return back()->with('status', "User {$user->email} has been verified.");
+        return back()->with('status', __('User :email has been verified.', ['email' => $user->email]));
     }
 
     /**
@@ -56,12 +56,12 @@ class UserController extends Controller
     public function unverify(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id) {
-            return back()->withErrors(['error' => 'You cannot unverify yourself.']);
+            return back()->withErrors(['error' => __('You cannot unverify yourself.')]);
         }
 
         $user->update(['is_verified' => false]);
 
-        return back()->with('status', "User {$user->email} has been unverified.");
+        return back()->with('status', __('User :email has been unverified.', ['email' => $user->email]));
     }
 
     /**
@@ -70,7 +70,7 @@ class UserController extends Controller
     public function toggleSuperuser(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id && $user->is_superuser) {
-            return back()->withErrors(['error' => 'You cannot remove superuser access from yourself.']);
+            return back()->withErrors(['error' => __('You cannot remove superuser access from yourself.')]);
         }
 
         $newStatus = ! $user->is_superuser;
@@ -82,8 +82,8 @@ class UserController extends Controller
         ]);
 
         $statusMessage = $newStatus
-            ? "User {$user->email} is now a superuser."
-            : "Superuser privileges removed for {$user->email}.";
+            ? __('User :email is now a superuser.', ['email' => $user->email])
+            : __('Superuser privileges removed for :email.', ['email' => $user->email]);
 
         return back()->with('status', $statusMessage);
     }
@@ -101,7 +101,7 @@ class UserController extends Controller
             'start_person_id' => $validated['start_person_id'] ?: null,
         ]);
 
-        return back()->with('status', "Start person for {$user->email} has been updated.");
+        return back()->with('status', __('Start person for :email has been updated.', ['email' => $user->email]));
     }
 
     /**
@@ -110,11 +110,11 @@ class UserController extends Controller
     public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id) {
-            return back()->withErrors(['error' => 'You cannot delete your own account from user management.']);
+            return back()->withErrors(['error' => __('You cannot delete your own account from user management.')]);
         }
 
         $user->delete();
 
-        return back()->with('status', "User {$user->email} has been deleted.");
+        return back()->with('status', __('User :email has been deleted.', ['email' => $user->email]));
     }
 }

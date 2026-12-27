@@ -25,13 +25,23 @@ const emit = defineEmits<{
                 v-if="parentIndex === 0"
                 class="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-blue-700 shadow-xs dark:border-blue-700/60 dark:bg-blue-950/90 dark:text-blue-300"
             >
-                ♂ {{ isSpouseSide ? t('tree.spouses_father') : t('tree.fathers_side') }}
+                ♂
+                {{
+                    isSpouseSide
+                        ? t('tree.spouses_father')
+                        : t('tree.fathers_side')
+                }}
             </span>
             <span
                 v-else-if="parentIndex === 1"
                 class="inline-flex items-center gap-1 rounded-full border border-pink-300 bg-pink-100 px-2.5 py-0.5 text-[10px] font-bold text-pink-700 shadow-xs dark:border-pink-700/60 dark:bg-pink-950/90 dark:text-pink-300"
             >
-                ♀ {{ isSpouseSide ? t('tree.spouses_mother') : t('tree.mothers_side') }}
+                ♀
+                {{
+                    isSpouseSide
+                        ? t('tree.spouses_mother')
+                        : t('tree.mothers_side')
+                }}
             </span>
         </div>
 
@@ -136,7 +146,9 @@ const emit = defineEmits<{
                             v-if="person.birth_date || person.birth_year"
                             class="truncate"
                         >
-                            <span class="font-bold opacity-75">{{ t('common.born_short') }}</span>
+                            <span class="font-bold opacity-75">{{
+                                t('common.born_short')
+                            }}</span>
                             {{ person.birth_date || person.birth_year }}
                         </div>
                         <div
@@ -155,7 +167,9 @@ const emit = defineEmits<{
                             v-if="person.death_date || person.death_year"
                             class="truncate"
                         >
-                            <span class="font-bold opacity-75">{{ t('common.died_short') }}</span>
+                            <span class="font-bold opacity-75">{{
+                                t('common.died_short')
+                            }}</span>
                             {{ person.death_date || person.death_year }}
                         </div>
                     </div>

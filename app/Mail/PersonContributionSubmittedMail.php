@@ -45,11 +45,14 @@ class PersonContributionSubmittedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $personName = $this->person['name'] ?? $this->person['id'] ?? 'Person';
+        $personName = $this->person['name'] ?? $this->person['id'] ?? __('Person');
         $senderName = $this->sender->name ?: $this->sender->email;
 
         return new Envelope(
-            subject: "[GEDCOM Archive] Contribution for {$personName} from {$senderName}",
+            subject: __('[GEDCOM Archive] Contribution for :person from :sender', [
+                'person' => $personName,
+                'sender' => $senderName,
+            ]),
         );
     }
 

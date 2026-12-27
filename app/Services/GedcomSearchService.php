@@ -644,47 +644,47 @@ class GedcomSearchService
 
         $name = trim((string) ($ind['name'] ?? ''));
         if ($name !== '') {
-            $buckets['name'][] = ['label' => 'Name', 'text' => $name];
+            $buckets['name'][] = ['label' => __('Name'), 'text' => $name];
         }
         foreach ($ind['all_names'] ?? [] as $an) {
             if (is_array($an)) {
                 $anText = trim((string) ($an['name'] ?? ''));
                 if ($anText !== '' && $anText !== $name) {
-                    $buckets['name'][] = ['label' => 'Alternate Name', 'text' => $anText];
+                    $buckets['name'][] = ['label' => __('Alternate Name'), 'text' => $anText];
                 }
             }
         }
 
         $birthPlace = GedcomParserService::cleanPlace($ind['birth_place'] ?? null);
         if ($birthPlace) {
-            $buckets['places'][] = ['label' => 'Birth Place', 'text' => $birthPlace];
+            $buckets['places'][] = ['label' => __('Birth Place'), 'text' => $birthPlace];
         }
         $deathPlace = GedcomParserService::cleanPlace($ind['death_place'] ?? null);
         if ($deathPlace) {
-            $buckets['places'][] = ['label' => 'Death Place', 'text' => $deathPlace];
+            $buckets['places'][] = ['label' => __('Death Place'), 'text' => $deathPlace];
         }
         $burialPlace = GedcomParserService::cleanPlace($ind['burial_place'] ?? null);
         if ($burialPlace) {
-            $buckets['places'][] = ['label' => 'Burial Place', 'text' => $burialPlace];
+            $buckets['places'][] = ['label' => __('Burial Place'), 'text' => $burialPlace];
         }
 
         $occupation = trim((string) ($ind['occupation'] ?? ''));
         if ($occupation !== '') {
-            $buckets['occupation'][] = ['label' => 'Occupation', 'text' => $occupation];
+            $buckets['occupation'][] = ['label' => __('Occupation'), 'text' => $occupation];
         }
 
         foreach ($noteTexts as $noteText) {
-            $buckets['notes'][] = ['label' => 'Note', 'text' => $noteText];
+            $buckets['notes'][] = ['label' => __('Note'), 'text' => $noteText];
         }
 
         if (! empty($ind['birth_date'])) {
-            $buckets['events'][] = ['label' => 'Birth', 'text' => trim((string) $ind['birth_date'])];
+            $buckets['events'][] = ['label' => __('Birth'), 'text' => trim((string) $ind['birth_date'])];
         }
         if (! empty($ind['death_date'])) {
-            $buckets['events'][] = ['label' => 'Death', 'text' => trim((string) $ind['death_date'])];
+            $buckets['events'][] = ['label' => __('Death'), 'text' => trim((string) $ind['death_date'])];
         }
         if (! empty($ind['burial_date'])) {
-            $buckets['events'][] = ['label' => 'Burial', 'text' => trim((string) $ind['burial_date'])];
+            $buckets['events'][] = ['label' => __('Burial'), 'text' => trim((string) $ind['burial_date'])];
         }
 
         foreach ($ind['events'] ?? [] as $ev) {
@@ -692,10 +692,11 @@ class GedcomSearchService
                 continue;
             }
             $tag = (string) ($ev['tag'] ?? 'EVEN');
-            $label = trim((string) ($ev['type'] ?? '')) ?: (self::EVENT_TAG_LABELS[$tag] ?? $tag);
+            $rawLabel = trim((string) ($ev['type'] ?? '')) ?: (self::EVENT_TAG_LABELS[$tag] ?? $tag);
+            $label = __($rawLabel);
             $evPlace = GedcomParserService::cleanPlace($ev['place'] ?? null);
             if ($evPlace) {
-                $buckets['places'][] = ['label' => $label.' Place', 'text' => $evPlace];
+                $buckets['places'][] = ['label' => __(':event Place', ['event' => $label]), 'text' => $evPlace];
             }
 
             $parts = array_filter([
@@ -712,7 +713,7 @@ class GedcomSearchService
 
             $evNote = trim((string) ($ev['note'] ?? ''));
             if ($evNote !== '') {
-                $buckets['notes'][] = ['label' => $label.' Note', 'text' => $evNote];
+                $buckets['notes'][] = ['label' => __(':event Note', ['event' => $label]), 'text' => $evNote];
             }
         }
 
@@ -723,10 +724,11 @@ class GedcomSearchService
             $fam = $families[$famId];
             $marrPlace = GedcomParserService::cleanPlace($fam['marriage_place'] ?? null);
             if ($marrPlace) {
-                $buckets['places'][] = ['label' => 'Marriage Place', 'text' => $marrPlace];
+                $buckets['places'][] = ['label' => __('Marriage Place'), 'text' => $marrPlace];
             }
             if (! empty($fam['marriage_date'])) {
-                $relLabel = trim((string) ($fam['relationship_type'] ?? '')) ?: 'Marriage';
+                $rawRelLabel = trim((string) ($fam['relationship_type'] ?? '')) ?: 'Marriage';
+                $relLabel = __($rawRelLabel);
                 $buckets['events'][] = ['label' => $relLabel, 'text' => trim((string) $fam['marriage_date']).($marrPlace ? ' — '.$marrPlace : '')];
             }
             foreach ($fam['events'] ?? [] as $fev) {
@@ -734,10 +736,11 @@ class GedcomSearchService
                     continue;
                 }
                 $tag = (string) ($fev['tag'] ?? 'MARR');
-                $label = trim((string) ($fev['type'] ?? '')) ?: (self::EVENT_TAG_LABELS[$tag] ?? $tag);
+                $rawLabel = trim((string) ($fev['type'] ?? '')) ?: (self::EVENT_TAG_LABELS[$tag] ?? $tag);
+                $label = __($rawLabel);
                 $fevPlace = GedcomParserService::cleanPlace($fev['place'] ?? null);
                 if ($fevPlace) {
-                    $buckets['places'][] = ['label' => $label.' Place', 'text' => $fevPlace];
+                    $buckets['places'][] = ['label' => __(':event Place', ['event' => $label]), 'text' => $fevPlace];
                 }
                 $parts = array_filter([
                     trim((string) ($fev['type'] ?? '')),
@@ -750,7 +753,7 @@ class GedcomSearchService
                 }
                 $fevNote = trim((string) ($fev['note'] ?? ''));
                 if ($fevNote !== '') {
-                    $buckets['notes'][] = ['label' => $label.' Note', 'text' => $fevNote];
+                    $buckets['notes'][] = ['label' => __(':event Note', ['event' => $label]), 'text' => $fevNote];
                 }
             }
         }
@@ -766,7 +769,7 @@ class GedcomSearchService
                 trim((string) ($item['filename'] ?? $item['file'] ?? '')),
             ], fn (string $p) => $p !== '');
             if (! empty($parts)) {
-                $buckets['media'][] = ['label' => 'Media', 'text' => implode(' — ', $parts)];
+                $buckets['media'][] = ['label' => __('Media'), 'text' => implode(' — ', $parts)];
             }
         }
 

@@ -458,11 +458,11 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     personData.relations.spouses.length > 1
                                         ? t('modal.spouses')
                                         : personData.relations.spouses[0]
-                                              .relationship_type ===
+                                                .relationship_type ===
                                             'Civil Partnership'
                                           ? `${t('heritage.civil_partnership')}:`
                                           : personData.relations.spouses[0]
-                                                .relationship_type &&
+                                                  .relationship_type &&
                                               personData.relations.spouses[0]
                                                   .relationship_type !==
                                                   'Marriage'
@@ -926,9 +926,8 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 <Users class="h-3.5 w-3.5 text-emerald-500" />
                                 {{
                                     t('modal.children_count', {
-                                        count:
-                                            personData.relations.children
-                                                .length,
+                                        count: personData.relations.children
+                                            .length,
                                     })
                                 }}
                             </h4>
@@ -991,9 +990,8 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 <Users class="h-3.5 w-3.5 text-blue-500" />
                                 {{
                                     t('modal.siblings_count', {
-                                        count:
-                                            personData.relations.siblings
-                                                .length,
+                                        count: personData.relations.siblings
+                                            .length,
                                     })
                                 }}
                             </h4>
@@ -1329,7 +1327,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                         "
                         :src="activeMediaPreview.url"
                         :alt="activeMediaPreview.title"
-                        class="min-h-[50vh] max-h-[75dvh]"
+                        class="max-h-[75dvh] min-h-[50vh]"
                         img-class="max-h-[75dvh] max-w-full rounded-lg object-contain shadow-2xl"
                     />
 

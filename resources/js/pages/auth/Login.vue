@@ -12,10 +12,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useLocale } from '@/composables/useLocale';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { useLocale } from '@/composables/useLocale';
 
 const { t } = useLocale();
 
@@ -156,7 +156,9 @@ const sendMagicLink = () => {
             >
                 <div class="grid gap-6">
                     <div class="grid gap-2">
-                        <Label for="email">{{ t('auth.superuser_email') }}</Label>
+                        <Label for="email">{{
+                            t('auth.superuser_email')
+                        }}</Label>
                         <Input
                             id="email"
                             type="email"
@@ -172,7 +174,9 @@ const sendMagicLink = () => {
 
                     <div class="grid gap-2">
                         <div class="flex items-center justify-between">
-                            <Label for="password">{{ t('auth.password') }}</Label>
+                            <Label for="password">{{
+                                t('auth.password')
+                            }}</Label>
                             <TextLink
                                 v-if="canResetPassword"
                                 :href="request()"

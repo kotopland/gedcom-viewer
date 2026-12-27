@@ -298,7 +298,12 @@ onMounted(() => {
             <span
                 class="px-3 text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-                {{ t('common.page_of', { page: meta.page, last: meta.last_page }) }}
+                {{
+                    t('common.page_of', {
+                        page: meta.page,
+                        last: meta.last_page,
+                    })
+                }}
             </span>
             <button
                 @click="fetchMedia(meta.page + 1)"
@@ -328,7 +333,7 @@ onMounted(() => {
                     v-if="activePreviewItem.category === 'photo'"
                     :src="activePreviewItem.url"
                     :alt="activePreviewItem.title"
-                    class="min-h-[45vh] max-h-[65dvh]"
+                    class="max-h-[65dvh] min-h-[45vh]"
                     img-class="max-h-[65dvh] max-w-full rounded-xl object-contain shadow-2xl"
                 />
 
@@ -360,9 +365,9 @@ onMounted(() => {
                     "
                     class="mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-2"
                 >
-                    <span class="text-xs font-medium text-slate-400"
-                        >{{ t('media.tagged_people') }}</span
-                    >
+                    <span class="text-xs font-medium text-slate-400">{{
+                        t('media.tagged_people')
+                    }}</span>
                     <button
                         v-for="p in activePreviewItem.people"
                         :key="p.id"

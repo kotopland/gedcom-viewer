@@ -15,9 +15,9 @@ import {
     ZoomOut,
 } from '@lucide/vue';
 import { ref, watch, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { useLocale } from '@/composables/useLocale';
 import GedcomAncestorNode from './GedcomAncestorNode.vue';
 import GedcomDescendantNode from './GedcomDescendantNode.vue';
-import { useLocale } from '@/composables/useLocale';
 
 const { t } = useLocale();
 
@@ -661,14 +661,30 @@ onUnmounted(() => {
                             class="cursor-pointer rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 transition-colors focus:border-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         >
                             <option :value="0">{{ t('tree.opt_hide') }}</option>
-                            <option :value="1">{{ t('tree.opt_parents') }}</option>
-                            <option :value="2">{{ t('tree.opt_grandparents') }}</option>
-                            <option :value="3">{{ t('tree.opt_gt_grandparents') }}</option>
-                            <option :value="4">{{ t('tree.gen_short', { n: 4 }) }}</option>
-                            <option :value="5">{{ t('tree.gen_short', { n: 5 }) }}</option>
-                            <option :value="6">{{ t('tree.gen_short', { n: 6 }) }}</option>
-                            <option :value="7">{{ t('tree.gen_short', { n: 7 }) }}</option>
-                            <option :value="8">{{ t('tree.gen_short', { n: 8 }) }}</option>
+                            <option :value="1">
+                                {{ t('tree.opt_parents') }}
+                            </option>
+                            <option :value="2">
+                                {{ t('tree.opt_grandparents') }}
+                            </option>
+                            <option :value="3">
+                                {{ t('tree.opt_gt_grandparents') }}
+                            </option>
+                            <option :value="4">
+                                {{ t('tree.gen_short', { n: 4 }) }}
+                            </option>
+                            <option :value="5">
+                                {{ t('tree.gen_short', { n: 5 }) }}
+                            </option>
+                            <option :value="6">
+                                {{ t('tree.gen_short', { n: 6 }) }}
+                            </option>
+                            <option :value="7">
+                                {{ t('tree.gen_short', { n: 7 }) }}
+                            </option>
+                            <option :value="8">
+                                {{ t('tree.gen_short', { n: 8 }) }}
+                            </option>
                         </select>
                     </div>
 
@@ -687,14 +703,30 @@ onUnmounted(() => {
                             class="cursor-pointer rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 transition-colors focus:border-emerald-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         >
                             <option :value="0">{{ t('tree.opt_hide') }}</option>
-                            <option :value="1">{{ t('tree.opt_children') }}</option>
-                            <option :value="2">{{ t('tree.opt_grandchildren') }}</option>
-                            <option :value="3">{{ t('tree.opt_gt_grandchildren') }}</option>
-                            <option :value="4">{{ t('tree.gen_short', { n: 4 }) }}</option>
-                            <option :value="5">{{ t('tree.gen_short', { n: 5 }) }}</option>
-                            <option :value="6">{{ t('tree.gen_short', { n: 6 }) }}</option>
-                            <option :value="7">{{ t('tree.gen_short', { n: 7 }) }}</option>
-                            <option :value="8">{{ t('tree.gen_short', { n: 8 }) }}</option>
+                            <option :value="1">
+                                {{ t('tree.opt_children') }}
+                            </option>
+                            <option :value="2">
+                                {{ t('tree.opt_grandchildren') }}
+                            </option>
+                            <option :value="3">
+                                {{ t('tree.opt_gt_grandchildren') }}
+                            </option>
+                            <option :value="4">
+                                {{ t('tree.gen_short', { n: 4 }) }}
+                            </option>
+                            <option :value="5">
+                                {{ t('tree.gen_short', { n: 5 }) }}
+                            </option>
+                            <option :value="6">
+                                {{ t('tree.gen_short', { n: 6 }) }}
+                            </option>
+                            <option :value="7">
+                                {{ t('tree.gen_short', { n: 7 }) }}
+                            </option>
+                            <option :value="8">
+                                {{ t('tree.gen_short', { n: 8 }) }}
+                            </option>
                         </select>
                     </div>
                 </div>
@@ -949,7 +981,11 @@ onUnmounted(() => {
                                                             )
                                                         "
                                                         class="cursor-pointer text-[10px] text-slate-500 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                                                        :title="t('tree.set_as_tree_focus')"
+                                                        :title="
+                                                            t(
+                                                                'tree.set_as_tree_focus',
+                                                            )
+                                                        "
                                                     >
                                                         {{ t('tree.focus') }}
                                                     </button>
@@ -994,13 +1030,11 @@ onUnmounted(() => {
                             <Users
                                 class="h-3.5 w-3.5 text-purple-600 dark:text-purple-400"
                             />
-                            <span
-                                >{{
-                                    t('tree.focus_siblings_badge', {
-                                        count: treeData.siblings.length,
-                                    })
-                                }}</span
-                            >
+                            <span>{{
+                                t('tree.focus_siblings_badge', {
+                                    count: treeData.siblings.length,
+                                })
+                            }}</span>
                         </div>
                         <div
                             v-if="spouseSiblingsExist"
@@ -1075,7 +1109,10 @@ onUnmounted(() => {
                                         class="text-[10px] font-medium text-slate-500 dark:text-slate-400"
                                     >
                                         {{ sibling.birth_year || '?' }} –
-                                        {{ sibling.death_year || t('common.present') }}
+                                        {{
+                                            sibling.death_year ||
+                                            t('common.present')
+                                        }}
                                     </div>
                                 </div>
                             </div>
@@ -1176,11 +1213,17 @@ onUnmounted(() => {
                                                     >
                                                         {{
                                                             spSib.sex === 'M'
-                                                                ? t('tree.spouses_brother')
+                                                                ? t(
+                                                                      'tree.spouses_brother',
+                                                                  )
                                                                 : spSib.sex ===
                                                                     'F'
-                                                                  ? t('tree.spouses_sister')
-                                                                  : t('tree.spouse_sibling')
+                                                                  ? t(
+                                                                        'tree.spouses_sister',
+                                                                    )
+                                                                  : t(
+                                                                        'tree.spouse_sibling',
+                                                                    )
                                                         }}
                                                     </span>
                                                     <button
@@ -1190,7 +1233,11 @@ onUnmounted(() => {
                                                             )
                                                         "
                                                         class="ml-1 cursor-pointer text-[10px] font-bold text-indigo-600 hover:underline dark:text-indigo-400"
-                                                        :title="t('tree.set_as_tree_focus')"
+                                                        :title="
+                                                            t(
+                                                                'tree.set_as_tree_focus',
+                                                            )
+                                                        "
                                                     >
                                                         {{ t('tree.focus') }}
                                                     </button>

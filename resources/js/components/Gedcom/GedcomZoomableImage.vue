@@ -12,7 +12,8 @@ const props = withDefaults(
     }>(),
     {
         alt: '',
-        imgClass: 'max-h-[70vh] max-w-full rounded-lg object-contain shadow-2xl',
+        imgClass:
+            'max-h-[70vh] max-w-full rounded-lg object-contain shadow-2xl',
         minScale: 1,
         maxScale: 5,
     },
@@ -80,8 +81,14 @@ const clampPan = (x: number, y: number, currentScale: number) => {
     const baseWidth = imgRef.value.offsetWidth || containerRect.width;
     const baseHeight = imgRef.value.offsetHeight || containerRect.height;
 
-    const maxPanX = Math.max(0, (baseWidth * currentScale - containerRect.width) / 2);
-    const maxPanY = Math.max(0, (baseHeight * currentScale - containerRect.height) / 2);
+    const maxPanX = Math.max(
+        0,
+        (baseWidth * currentScale - containerRect.width) / 2,
+    );
+    const maxPanY = Math.max(
+        0,
+        (baseHeight * currentScale - containerRect.height) / 2,
+    );
 
     return {
         x: Math.min(maxPanX, Math.max(-maxPanX, x)),
@@ -356,7 +363,9 @@ watch(
     <div
         ref="containerRef"
         class="relative flex w-full flex-1 touch-none items-center justify-center overflow-hidden select-none"
-        :class="isZoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'"
+        :class="
+            isZoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
+        "
         @touchstart="onTouchStart"
         @touchmove="onTouchMove"
         @touchend="onTouchEnd"
@@ -393,7 +402,9 @@ watch(
             >
                 <ZoomOut class="h-4 w-4" />
             </button>
-            <span class="min-w-[3rem] text-center text-xs font-medium tabular-nums">
+            <span
+                class="min-w-[3rem] text-center text-xs font-medium tabular-nums"
+            >
                 {{ Math.round(scale * 100) }}%
             </span>
             <button

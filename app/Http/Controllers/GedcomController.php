@@ -93,12 +93,12 @@ class GedcomController extends Controller
             $data = $parser->parseAndCache(true);
 
             return response()->json([
-                'message' => 'GEDCOM archive re-imported and media refreshed successfully.',
+                'message' => __('GEDCOM archive re-imported and media refreshed successfully.'),
                 'stats' => $data['stats'],
             ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'error' => 'Failed to re-import GEDCOM archive: '.$e->getMessage(),
+                'error' => __('Failed to re-import GEDCOM archive: :message', ['message' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -109,7 +109,7 @@ class GedcomController extends Controller
             'file' => ['required', 'file', function ($attribute, $value, $fail) {
                 $ext = strtolower($value->getClientOriginalExtension());
                 if (! in_array($ext, ['ged', 'gedcom', 'txt'])) {
-                    $fail('The '.$attribute.' must be a .ged or .gedcom file.');
+                    $fail(__('The :attribute must be a .ged or .gedcom file.', ['attribute' => $attribute]));
                 }
             }],
         ]);
@@ -132,7 +132,7 @@ class GedcomController extends Controller
         $data = $parser->parseAndCache(false, storage_path('app/private/gedcom.ged'));
 
         return response()->json([
-            'message' => 'GEDCOM file uploaded and parsed successfully. Existing media cache was preserved.',
+            'message' => __('GEDCOM file uploaded and parsed successfully. Existing media cache was preserved.'),
             'stats' => $data['stats'],
         ]);
     }
@@ -143,7 +143,7 @@ class GedcomController extends Controller
             'file' => ['required', 'file', function ($attribute, $value, $fail) {
                 $ext = strtolower($value->getClientOriginalExtension());
                 if ($ext !== 'json') {
-                    $fail('The '.$attribute.' must be a valid .json file.');
+                    $fail(__('The :attribute must be a valid .json file.', ['attribute' => $attribute]));
                 }
             }],
         ]);
@@ -152,14 +152,14 @@ class GedcomController extends Controller
         $content = file_get_contents($uploadedFile->getRealPath());
         if ($content === false) {
             return response()->json([
-                'error' => 'Unable to read uploaded faces file contents.',
+                'error' => __('Unable to read uploaded faces file contents.'),
             ], 422);
         }
 
         $decoded = json_decode($content, true);
         if (! is_array($decoded) || (! isset($decoded['by_person']) && ! isset($decoded['all_tags']))) {
             return response()->json([
-                'error' => 'Invalid faces.json format. Expected JSON containing "by_person" or "all_tags".',
+                'error' => __('Invalid faces.json format. Expected JSON containing "by_person" or "all_tags".'),
             ], 422);
         }
 
@@ -182,7 +182,7 @@ class GedcomController extends Controller
         }
 
         return response()->json([
-            'message' => "Successfully imported {$faceCount} face tag(s) into the family tree.",
+            'message' => __('Successfully imported :count face tag(s) into the family tree.', ['count' => $faceCount]),
             'total_faces' => $faceCount,
             'stats' => $data['stats'] ?? [],
         ]);
@@ -192,7 +192,7 @@ class GedcomController extends Controller
     {
         $path = base_path('scripts/mft11_export_faces.py');
         if (! File::exists($path)) {
-            abort(404, 'Script file not found');
+            abort(404, __('Script file not found'));
         }
 
         return response()->download($path, 'mft11_export_faces.py', [
@@ -356,7 +356,7 @@ class GedcomController extends Controller
         }
 
         if (! isset($data['individuals'][$targetId]) || ($allowedMap !== null && ! isset($allowedMap[$targetId]))) {
-            return response()->json(['error' => 'Person not found'], 404);
+            return response()->json(['error' => __('Person not found')], 404);
         }
 
         $ind = $data['individuals'][$targetId];
@@ -367,13 +367,13 @@ class GedcomController extends Controller
                 return null;
             }
             if (! isset($data['individuals'][$relId])) {
-                return ['id' => $relId, 'name' => 'Unknown', 'surname' => ''];
+                return ['id' => $relId, 'name' => __('Unknown'), 'surname' => ''];
             }
             $r = $data['individuals'][$relId];
 
             return [
                 'id' => $r['id'] ?? $relId,
-                'name' => $r['name'] ?? 'Unknown',
+                'name' => $r['name'] ?? __('Unknown'),
                 'surname' => $r['surname'] ?? '',
                 'sex' => $r['sex'] ?? 'U',
                 'birth_year' => $r['birth_year'] ?? null,
@@ -419,43 +419,43 @@ class GedcomController extends Controller
         }, $ind['spouses']), fn ($item) => $item !== null));
 
         $tagLabels = [
-            'BIRT' => 'Birth',
-            'CHR' => 'Christening',
-            'BAPT' => 'Baptism',
-            'CONF' => 'Confirmation',
-            'FCOM' => 'First Communion',
-            'BARM' => 'Bar Mitzvah',
-            'BASM' => 'Bat Mitzvah',
-            'ADOP' => 'Adoption',
-            'GRAD' => 'Graduation',
-            'RETI' => 'Retirement',
-            'DEAT' => 'Death',
-            'BURI' => 'Burial',
-            'CREM' => 'Cremation',
-            'EMIG' => 'Emigration',
-            'IMMI' => 'Immigration',
-            'NATU' => 'Naturalization',
-            'CENS' => 'Census',
-            'PROB' => 'Probate',
-            'WILL' => 'Will',
-            'OCCU' => 'Occupation',
-            'RESI' => 'Residence',
-            'EDUC' => 'Education',
-            'DSCR' => 'Physical Description',
-            'RELG' => 'Religion',
-            'TITL' => 'Title',
-            'FACT' => 'Fact',
-            'EVEN' => 'Event',
-            'MARR' => 'Marriage',
-            '_PRS' => 'Civil Partnership',
-            'DIV' => 'Divorce',
-            'ENG' => 'Engagement',
-            'ANUL' => 'Annulment',
-            'MARS' => 'Marriage Settlement',
-            'MARB' => 'Marriage Banns',
-            'MARC' => 'Marriage Contract',
-            'MARL' => 'Marriage License',
-            'ORDN' => 'Ordination',
+            'BIRT' => __('Birth'),
+            'CHR' => __('Christening'),
+            'BAPT' => __('Baptism'),
+            'CONF' => __('Confirmation'),
+            'FCOM' => __('First Communion'),
+            'BARM' => __('Bar Mitzvah'),
+            'BASM' => __('Bat Mitzvah'),
+            'ADOP' => __('Adoption'),
+            'GRAD' => __('Graduation'),
+            'RETI' => __('Retirement'),
+            'DEAT' => __('Death'),
+            'BURI' => __('Burial'),
+            'CREM' => __('Cremation'),
+            'EMIG' => __('Emigration'),
+            'IMMI' => __('Immigration'),
+            'NATU' => __('Naturalization'),
+            'CENS' => __('Census'),
+            'PROB' => __('Probate'),
+            'WILL' => __('Will'),
+            'OCCU' => __('Occupation'),
+            'RESI' => __('Residence'),
+            'EDUC' => __('Education'),
+            'DSCR' => __('Physical Description'),
+            'RELG' => __('Religion'),
+            'TITL' => __('Title'),
+            'FACT' => __('Fact'),
+            'EVEN' => __('Event'),
+            'MARR' => __('Marriage'),
+            '_PRS' => __('Civil Partnership'),
+            'DIV' => __('Divorce'),
+            'ENG' => __('Engagement'),
+            'ANUL' => __('Annulment'),
+            'MARS' => __('Marriage Settlement'),
+            'MARB' => __('Marriage Banns'),
+            'MARC' => __('Marriage Contract'),
+            'MARL' => __('Marriage License'),
+            'ORDN' => __('Ordination'),
         ];
 
         $rawEvents = $ind['events'] ?? [];
@@ -514,7 +514,7 @@ class GedcomController extends Controller
                 $timelineEvents[] = [
                     'id' => 'ev_birt_fallback',
                     'tag' => 'BIRT',
-                    'title' => 'Birth',
+                    'title' => __('Birth'),
                     'date' => $ind['birth_date'] ?? '',
                     'place' => $ind['birth_place'] ?? '',
                     'year' => $bYear,
@@ -541,7 +541,7 @@ class GedcomController extends Controller
                 $timelineEvents[] = [
                     'id' => 'ev_deat_fallback',
                     'tag' => 'DEAT',
-                    'title' => 'Death',
+                    'title' => __('Death'),
                     'date' => $ind['death_date'] ?? '',
                     'place' => $ind['death_place'] ?? '',
                     'year' => $dYear,
@@ -567,7 +567,7 @@ class GedcomController extends Controller
                 $timelineEvents[] = [
                     'id' => 'ev_buri_fallback',
                     'tag' => 'BURI',
-                    'title' => 'Burial',
+                    'title' => __('Burial'),
                     'date' => $ind['burial_date'] ?? '',
                     'place' => $ind['burial_place'] ?? '',
                     'year' => null,
@@ -610,11 +610,11 @@ class GedcomController extends Controller
                     $seenKeys[$key] = true;
 
                     if ($tag === '_PRS') {
-                        $title = ! empty($val) ? $val : (! empty($type) ? $type : 'Civil Partnership');
+                        $title = ! empty($val) ? __($val) : (! empty($type) ? __($type) : __('Civil Partnership'));
                     } elseif ($tag === 'MARR' && ! empty($fam['relationship_type'])) {
-                        $title = $fam['relationship_type'];
+                        $title = __($fam['relationship_type']);
                     } else {
-                        $title = ! empty($type) ? $type : ($tagLabels[$tag] ?? $tag);
+                        $title = ! empty($type) ? __($type) : ($tagLabels[$tag] ?? $tag);
                     }
 
                     $timelineEvents[] = [
@@ -636,7 +636,7 @@ class GedcomController extends Controller
                 if (preg_match('/\b(1\d{3}|20\d{2})\b/', $fam['marriage_date'] ?? '', $ym)) {
                     $mYear = (int) $ym[1];
                 }
-                $relType = ! empty($fam['relationship_type']) ? $fam['relationship_type'] : 'Marriage';
+                $relType = ! empty($fam['relationship_type']) ? __($fam['relationship_type']) : __('Marriage');
                 $key = "fam_{$famId}_{$relType}_{$fam['marriage_date']}_{$fam['marriage_place']}";
                 if (! isset($seenKeys[$key])) {
                     $seenKeys[$key] = true;
@@ -655,7 +655,7 @@ class GedcomController extends Controller
                     ];
                 }
             } elseif ($spouseInfo) {
-                $relType = ! empty($fam['relationship_type']) ? $fam['relationship_type'] : 'Marriage';
+                $relType = ! empty($fam['relationship_type']) ? __($fam['relationship_type']) : __('Marriage');
                 $key = "fam_{$famId}_{$relType}_undated";
                 if (! isset($seenKeys[$key])) {
                     $seenKeys[$key] = true;
@@ -1119,7 +1119,7 @@ class GedcomController extends Controller
         $path = storage_path('app/public/gedcom/media/'.$safeFilename);
 
         if (! File::exists($path)) {
-            abort(404, 'Media file not found');
+            abort(404, __('Media file not found'));
         }
 
         $ext = strtolower(pathinfo($safeFilename, PATHINFO_EXTENSION));
@@ -1147,14 +1147,14 @@ class GedcomController extends Controller
         $targetId = trim($id, '@');
 
         if (! isset($data['individuals'][$targetId])) {
-            abort(404, 'Person not found');
+            abort(404, __('Person not found'));
         }
 
         $person = $data['individuals'][$targetId];
         $primary = $person['primary_media'] ?? null;
 
         if (! $primary || empty($primary['file'])) {
-            abort(404, 'No portrait image found');
+            abort(404, __('No portrait image found'));
         }
 
         $filename = $primary['file'];
@@ -1166,7 +1166,7 @@ class GedcomController extends Controller
         }
 
         if (! File::exists($sourcePath)) {
-            abort(404, 'Source image file not found');
+            abort(404, __('Source image file not found'));
         }
 
         // If no crop is specified, serve the original media
@@ -1198,7 +1198,7 @@ class GedcomController extends Controller
         $path = storage_path('app/public/gedcom/crops/'.$safeFilename);
 
         if (! File::exists($path)) {
-            abort(404, 'Cropped media file not found');
+            abort(404, __('Cropped media file not found'));
         }
 
         return response()->file($path, [
@@ -1213,7 +1213,7 @@ class GedcomController extends Controller
 
         $ind = $data['individuals'][$id] ?? [
             'id' => $id,
-            'name' => "Individual ({$id})",
+            'name' => __('Individual (:id)', ['id' => $id]),
         ];
         $user = $request->user();
 
@@ -1227,7 +1227,7 @@ class GedcomController extends Controller
 
         if (empty($note) && ! $hasFile) {
             return response()->json([
-                'error' => 'Please provide a note or select a file to upload.',
+                'error' => __('Please provide a note or select a file to upload.'),
             ], 422);
         }
 
@@ -1274,7 +1274,7 @@ class GedcomController extends Controller
         }
 
         return response()->json([
-            'message' => 'Thank you! Your note/media file has been submitted successfully to the administrator.',
+            'message' => __('Thank you! Your note/media file has been submitted successfully to the administrator.'),
         ]);
     }
 
@@ -1284,7 +1284,7 @@ class GedcomController extends Controller
         $path = storage_path('app/public/contributions/'.$safeFilename);
 
         if (! File::exists($path)) {
-            abort(404, 'Contribution media file not found');
+            abort(404, __('Contribution media file not found'));
         }
 
         $ext = strtolower(pathinfo($safeFilename, PATHINFO_EXTENSION));
@@ -1555,7 +1555,7 @@ class GedcomController extends Controller
         $allowedMap = $allowedIds !== null ? array_flip($allowedIds) : null;
 
         if (! isset($data['individuals'][$id]) || ($allowedMap !== null && ! isset($allowedMap[$id]))) {
-            return response()->json(['error' => 'Person not found or access denied'], 404);
+            return response()->json(['error' => __('Person not found or access denied')], 404);
         }
 
         $rootPerson = $data['individuals'][$id];
@@ -1563,29 +1563,42 @@ class GedcomController extends Controller
         // Helper for Ahnentafel relationship titles
         $getRelationshipTitle = function (int $n) {
             if ($n === 1) {
-                return 'Primary Individual';
+                return __('Primary Individual');
             }
             if ($n === 2) {
-                return 'Father';
+                return __('Father');
             }
             if ($n === 3) {
-                return 'Mother';
+                return __('Mother');
             }
             if ($n === 4) {
-                return 'Paternal Grandfather';
+                return __('Paternal Grandfather');
             }
             if ($n === 5) {
-                return 'Paternal Grandmother';
+                return __('Paternal Grandmother');
             }
             if ($n === 6) {
-                return 'Maternal Grandfather';
+                return __('Maternal Grandfather');
             }
             if ($n === 7) {
-                return 'Maternal Grandmother';
+                return __('Maternal Grandmother');
             }
 
             $gen = (int) floor(log($n, 2));
             $isMale = ($n % 2 === 0);
+            $paternal = (($n >> ($gen - 1)) & 1) === 0;
+
+            if (app()->getLocale() === 'nb') {
+                $branchNb = $paternal ? 'Farsside' : 'Morsside';
+                $genderNb = $isMale ? 'far' : 'mor';
+
+                return match ($gen) {
+                    3 => "{$branchNb} olde{$genderNb}",
+                    4 => "{$branchNb} tippolde{$genderNb}",
+                    default => "{$branchNb} ".($gen - 3)."x tippolde{$genderNb}",
+                };
+            }
+
             $genderTitle = $isMale ? 'Grandfather' : 'Grandmother';
 
             $gtPrefix = match ($gen) {
@@ -1595,13 +1608,23 @@ class GedcomController extends Controller
                 default => ($gen - 2).'th Great-',
             };
 
-            $paternal = (($n >> ($gen - 1)) & 1) === 0;
             $branch = $paternal ? 'Paternal' : 'Maternal';
 
             return "{$branch} {$gtPrefix}{$genderTitle}";
         };
 
         $getGenTitle = function (int $gen) {
+            if (app()->getLocale() === 'nb') {
+                return match ($gen) {
+                    0 => 'Hovedperson',
+                    1 => 'Foreldre',
+                    2 => 'Besteforeldre',
+                    3 => 'Oldeforeldre',
+                    4 => 'Tippoldeforeldre',
+                    default => ($gen - 3).'x tippoldeforeldre',
+                };
+            }
+
             return match ($gen) {
                 0 => 'Primary Individual',
                 1 => 'Parents',
@@ -1701,7 +1724,7 @@ class GedcomController extends Controller
         $rawB = trim((string) $request->query('b', ''));
 
         if ($rawA === '' || $rawB === '') {
-            return response()->json(['error' => 'Please select two people to compare.'], 422);
+            return response()->json(['error' => __('Please select two people to compare.')], 422);
         }
 
         $data = $parser->getOrParseData();
@@ -1714,11 +1737,11 @@ class GedcomController extends Controller
         $idB = isset($individuals[$rawB]) ? $rawB : trim($rawB, '@');
 
         if (! isset($individuals[$idA]) || ($allowedMap !== null && ! isset($allowedMap[$idA]))) {
-            return response()->json(['error' => 'First person not found or access denied.'], 404);
+            return response()->json(['error' => __('First person not found or access denied.')], 404);
         }
 
         if (! isset($individuals[$idB]) || ($allowedMap !== null && ! isset($allowedMap[$idB]))) {
-            return response()->json(['error' => 'Second person not found or access denied.'], 404);
+            return response()->json(['error' => __('Second person not found or access denied.')], 404);
         }
 
         return response()->json(

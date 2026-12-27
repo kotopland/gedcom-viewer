@@ -26,12 +26,12 @@ class SuperuserRegistrationNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('New User Pending Verification: '.$this->newUser->name)
-            ->greeting('Hello Superuser,')
-            ->line('A new user has registered on the platform and is waiting for your verification.')
-            ->line("Name: {$this->newUser->name}")
-            ->line("Email: {$this->newUser->email}")
-            ->action('Review User in Admin Panel', url('/admin/users'))
-            ->line('Thank you!');
+            ->subject(__('New User Pending Verification: :name', ['name' => $this->newUser->name]))
+            ->greeting(__('Hello Superuser,'))
+            ->line(__('A new user has registered on the platform and is waiting for your verification.'))
+            ->line(__('Name: :name', ['name' => $this->newUser->name]))
+            ->line(__('Email: :email', ['email' => $this->newUser->email]))
+            ->action(__('Review User in Admin Panel'), url('/admin/users'))
+            ->line(__('Thank you!'));
     }
 }

@@ -36,14 +36,14 @@ class MagicLinkNotification extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $name = ($notifiable instanceof User) ? $notifiable->name : 'there';
+        $name = ($notifiable instanceof User) ? $notifiable->name : __('there');
 
         return (new MailMessage)
-            ->subject((string) config('app.name', 'Family Archive'))
-            ->greeting('Hello '.$name.'!')
-            ->line('You can access the Family Genealogy Archive by clicking the button below')
-            ->action('Access Family Archive', $this->url)
-            ->line('This login link will expire in 15 minutes for your security.')
-            ->line('If you did not request this, no further action is required.');
+            ->subject((string) config('app.name', __('Family Archive')))
+            ->greeting(__('Hello :name!', ['name' => $name]))
+            ->line(__('You can access the Family Genealogy Archive by clicking the button below'))
+            ->action(__('Access Family Archive'), $this->url)
+            ->line(__('This login link will expire in 15 minutes for your security.'))
+            ->line(__('If you did not request this, no further action is required.'));
     }
 }

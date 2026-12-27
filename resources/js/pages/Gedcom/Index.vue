@@ -318,8 +318,7 @@ const isGroupActive = (group: MenuGroup) =>
     group.items.some((item) => item.tab === activeTab.value);
 
 const openMenuGroup = (groupId: MenuGroupId) => {
-    activeMenuGroup.value =
-        activeMenuGroup.value === groupId ? null : groupId;
+    activeMenuGroup.value = activeMenuGroup.value === groupId ? null : groupId;
 };
 
 const changeRootPerson = (id: string) => {

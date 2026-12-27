@@ -19,7 +19,7 @@ class EnsureSuperuser
 
         if (! $user || ! $user->isSuperuser()) {
             if ($request->expectsJson()) {
-                abort(403, 'Unauthorized. Superuser access required.');
+                abort(403, __('Unauthorized. Superuser access required.'));
             }
 
             return redirect()->route('gedcom.index');

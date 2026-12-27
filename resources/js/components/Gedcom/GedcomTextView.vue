@@ -389,17 +389,17 @@ const ancestorGenerations = computed(() => {
                 >
                     <div class="space-y-1.5">
                         <div>
-                            <span class="font-bold text-slate-700"
-                                >{{ t('text.full_name') }}</span
-                            >
+                            <span class="font-bold text-slate-700">{{
+                                t('text.full_name')
+                            }}</span>
                             <span class="font-semibold text-slate-900">{{
                                 mainPerson.name
                             }}</span>
                         </div>
                         <div>
-                            <span class="font-bold text-slate-700"
-                                >{{ t('text.gender') }}</span
-                            >
+                            <span class="font-bold text-slate-700">{{
+                                t('text.gender')
+                            }}</span>
                             <span>{{
                                 mainPerson.sex === 'M'
                                     ? t('text.male_symbol')
@@ -409,19 +409,26 @@ const ancestorGenerations = computed(() => {
                             }}</span>
                         </div>
                         <div>
-                            <span class="font-bold text-slate-700">{{ t('text.birth') }}</span>
+                            <span class="font-bold text-slate-700">{{
+                                t('text.birth')
+                            }}</span>
                             <span
-                                >{{ mainPerson.birth_date || t('common.unknown') }}
+                                >{{
+                                    mainPerson.birth_date || t('common.unknown')
+                                }}
                                 <template v-if="mainPerson.birth_place"
                                     >({{ mainPerson.birth_place }})</template
                                 ></span
                             >
                         </div>
                         <div>
-                            <span class="font-bold text-slate-700">{{ t('text.death') }}</span>
+                            <span class="font-bold text-slate-700">{{
+                                t('text.death')
+                            }}</span>
                             <span
                                 >{{
-                                    mainPerson.death_date || t('text.living_present')
+                                    mainPerson.death_date ||
+                                    t('text.living_present')
                                 }}
                                 <template v-if="mainPerson.death_place"
                                     >({{ mainPerson.death_place }})</template
@@ -435,9 +442,9 @@ const ancestorGenerations = computed(() => {
                                 focusPersonDetails?.relations?.spouses?.length
                             "
                         >
-                            <span class="font-bold text-slate-700"
-                                >{{ t('text.spouses') }}</span
-                            >
+                            <span class="font-bold text-slate-700">{{
+                                t('text.spouses')
+                            }}</span>
                             <ul
                                 class="mt-0.5 list-inside list-disc font-medium"
                             >
@@ -458,9 +465,9 @@ const ancestorGenerations = computed(() => {
                                 focusPersonDetails?.relations?.parents?.length
                             "
                         >
-                            <span class="font-bold text-slate-700"
-                                >{{ t('text.parents') }}</span
-                            >
+                            <span class="font-bold text-slate-700">{{
+                                t('text.parents')
+                            }}</span>
                             <ul
                                 class="mt-0.5 list-inside list-disc font-medium"
                             >
@@ -592,30 +599,39 @@ const ancestorGenerations = computed(() => {
                                     <span>{{ anc.name }}</span>
                                     <span
                                         class="text-[10px] font-normal text-slate-500"
-                                        >{{ t('text.id_label') }} {{ anc.id }}</span
+                                        >{{ t('text.id_label') }}
+                                        {{ anc.id }}</span
                                     >
                                 </div>
                                 <div class="text-slate-700">
-                                    <span class="font-semibold">{{ t('text.birth') }}</span>
+                                    <span class="font-semibold">{{
+                                        t('text.birth')
+                                    }}</span>
                                     {{
                                         anc.birth_date ||
                                         anc.birth_year ||
                                         t('common.unknown')
                                     }}
-                                    <template v-if="anc.birth_place"
-                                        >{{ t('text.in_place', { place: anc.birth_place }) }}</template
-                                    >
+                                    <template v-if="anc.birth_place">{{
+                                        t('text.in_place', {
+                                            place: anc.birth_place,
+                                        })
+                                    }}</template>
                                 </div>
                                 <div class="text-slate-700">
-                                    <span class="font-semibold">{{ t('text.death') }}</span>
+                                    <span class="font-semibold">{{
+                                        t('text.death')
+                                    }}</span>
                                     {{
                                         anc.death_date ||
                                         anc.death_year ||
                                         t('common.present')
                                     }}
-                                    <template v-if="anc.death_place"
-                                        >{{ t('text.in_place', { place: anc.death_place }) }}</template
-                                    >
+                                    <template v-if="anc.death_place">{{
+                                        t('text.in_place', {
+                                            place: anc.death_place,
+                                        })
+                                    }}</template>
                                 </div>
                             </div>
                         </div>
@@ -646,9 +662,13 @@ const ancestorGenerations = computed(() => {
                             {{ child.name }}
                         </div>
                         <div class="text-slate-700">
-                            <span class="font-semibold">{{ t('text.born_label') }}</span>
+                            <span class="font-semibold">{{
+                                t('text.born_label')
+                            }}</span>
                             {{ child.birth_year || '?' }} –
-                            <span class="font-semibold">{{ t('text.died_label') }}</span>
+                            <span class="font-semibold">{{
+                                t('text.died_label')
+                            }}</span>
                             {{ child.death_year || t('common.present') }}
                         </div>
                         <div

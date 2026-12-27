@@ -76,7 +76,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($user && ! $user->isSuperuser()) {
                 throw ValidationException::withMessages([
-                    'email' => ['Password login is restricted to Superusers. Please use Magic Link login.'],
+                    'email' => [__('Password login is restricted to Superusers. Please use Magic Link login.')],
                 ]);
             }
 

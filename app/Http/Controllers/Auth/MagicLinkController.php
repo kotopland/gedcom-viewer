@@ -21,14 +21,14 @@ class MagicLinkController extends Controller
             'email' => ['required', 'email', 'exists:users,email'],
             'remember' => ['nullable', 'boolean'],
         ], [
-            'email.exists' => 'No account found with this email address.',
+            'email.exists' => __('No account found with this email address.'),
         ]);
 
         $user = User::where('email', $request->email)->firstOrFail();
 
         if ($user->isSuperuser()) {
             return back()->withErrors([
-                'email' => 'Superusers must log in using their password. Please click "Superuser Password Login".',
+                'email' => __('Superusers must log in using their password. Please click "Superuser Password Login".'),
             ]);
         }
 
@@ -45,7 +45,7 @@ class MagicLinkController extends Controller
 
         $user->notify(new MagicLinkNotification($url));
 
-        return back()->with('status', 'We have emailed your magic login link! Please check your inbox.');
+        return back()->with('status', __('We have emailed your magic login link! Please check your inbox.'));
     }
 
     /**
@@ -55,7 +55,7 @@ class MagicLinkController extends Controller
     {
         if (! $request->hasValidSignature()) {
             return redirect()->route('login')->withErrors([
-                'email' => 'This magic link has expired or is invalid. Please request a new login link.',
+                'email' => __('This magic link has expired or is invalid. Please request a new login link.'),
             ]);
         }
 

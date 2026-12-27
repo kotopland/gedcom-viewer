@@ -21,12 +21,7 @@ import { useLocale } from '@/composables/useLocale';
 
 type SearchMode = 'simple' | 'advanced';
 type SearchScope =
-    | 'name'
-    | 'places'
-    | 'occupation'
-    | 'notes'
-    | 'events'
-    | 'media';
+    'name' | 'places' | 'occupation' | 'notes' | 'events' | 'media';
 
 interface SearchSnippet {
     field: SearchScope;
@@ -159,72 +154,72 @@ const activeAdvancedCount = computed(() => {
     let count = 0;
 
     if (exactPhrase.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (excludeWords.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (givenName.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (surname.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (place.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (occupation.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (notesQuery.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (eventType.value) {
-count++;
-}
+        count++;
+    }
 
     if (gender.value) {
-count++;
-}
+        count++;
+    }
 
     if (livingStatus.value !== 'all') {
-count++;
-}
+        count++;
+    }
 
     if (birthYearFrom.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (birthYearTo.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (deathYearFrom.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (deathYearTo.value.trim()) {
-count++;
-}
+        count++;
+    }
 
     if (hasMedia.value) {
-count++;
-}
+        count++;
+    }
 
     if (hasNotes.value) {
-count++;
-}
+        count++;
+    }
 
     if (selectedScopes.value.length > 0) {
-count++;
-}
+        count++;
+    }
 
     return count;
 });
@@ -459,8 +454,8 @@ const highlightSegments = (
     terms: string[],
 ): HighlightSegment[] => {
     if (!text) {
-return [];
-}
+        return [];
+    }
 
     const cleaned = terms
         .map((item) => item.trim())
@@ -637,20 +632,14 @@ onBeforeUnmount(() => {
                         </button>
                     </div>
 
-                    <p
-                        class="text-[11px] text-slate-400 dark:text-slate-500"
-                    >
+                    <p class="text-[11px] text-slate-400 dark:text-slate-500">
                         {{ t('search.simple_hint') }}
                     </p>
                 </div>
             </form>
 
             <!-- Advanced Search Form -->
-            <form
-                v-else
-                @submit.prevent="runSearch(1)"
-                class="space-y-6 p-5"
-            >
+            <form v-else @submit.prevent="runSearch(1)" class="space-y-6 p-5">
                 <!-- Section 1: Text & Phrase Matching -->
                 <div class="space-y-3">
                     <h3

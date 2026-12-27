@@ -28,7 +28,7 @@ class EnsureUserIsVerified
         if (! $user->is_verified || empty($user->start_person_id)) {
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
-                    'message' => 'Your account is in the waiting room pending administrator verification and lineage assignment.',
+                    'message' => __('Your account is in the waiting room pending administrator verification and lineage assignment.'),
                     'is_verified' => (bool) $user->is_verified,
                     'has_start_person' => ! empty($user->start_person_id),
                 ], 403);

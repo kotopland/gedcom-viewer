@@ -1,7 +1,8 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-import { translations, type Locale } from '@/lib/i18n';
+import { translations } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n';
 
 const COOKIE_NAME = 'locale';
 const STORAGE_KEY = 'app_locale';
