@@ -17,6 +17,9 @@ import {
 import { ref, watch, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import GedcomAncestorNode from './GedcomAncestorNode.vue';
 import GedcomDescendantNode from './GedcomDescendantNode.vue';
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
 
 const props = defineProps<{
     rootPersonId: string | null;
@@ -332,22 +335,22 @@ const ancestorBadgeLabel = computed(() => {
     const l = ancestorLevels.value;
 
     if (l === 0) {
-        return 'Ancestors Hidden';
+        return t('tree.anc_badge_0');
     }
 
     if (l === 1) {
-        return 'Ancestors (Parents)';
+        return t('tree.anc_badge_1');
     }
 
     if (l === 2) {
-        return 'Ancestors (Parents & Grandparents)';
+        return t('tree.anc_badge_2');
     }
 
     if (l === 3) {
-        return 'Ancestors (Parents, Grandparents & Gt-Grandparents)';
+        return t('tree.anc_badge_3');
     }
 
-    return `Ancestors (${l} Generations)`;
+    return t('tree.anc_badge_n', { n: l });
 });
 
 const primaryPerson = computed(() => {
@@ -379,22 +382,22 @@ const descendantBadgeLabel = computed(() => {
     const l = descendantLevels.value;
 
     if (l === 0) {
-        return 'Descendants Hidden';
+        return t('tree.desc_badge_0');
     }
 
     if (l === 1) {
-        return 'Descendants (Children)';
+        return t('tree.desc_badge_1');
     }
 
     if (l === 2) {
-        return 'Descendants (Children & Grandchildren)';
+        return t('tree.desc_badge_2');
     }
 
     if (l === 3) {
-        return 'Descendants (Children, Grandchildren & Gt-Grandparents)';
+        return t('tree.desc_badge_3');
     }
 
-    return `Descendants (${l} Generations)`;
+    return t('tree.desc_badge_n', { n: l });
 });
 
 const applyZoomFromCenter = (newZoom: number) => {
@@ -494,12 +497,12 @@ onUnmounted(() => {
                 <button
                     @click="isControlsCollapsed = false"
                     class="dark:hover:bg-slate-750 group inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-xs transition-all hover:bg-slate-200 hover:text-slate-900 sm:gap-2 sm:px-3 dark:bg-slate-800 dark:text-slate-200 dark:hover:text-white"
-                    title="Expand Tree Controls & Settings"
+                    :title="t('tree.expand_controls')"
                 >
                     <SlidersHorizontal
                         class="h-3.5 w-3.5 text-indigo-600 transition-transform group-hover:scale-110 dark:text-indigo-400"
                     />
-                    <span>Controls</span>
+                    <span>{{ t('tree.controls') }}</span>
                     <span
                         class="rounded-md bg-slate-200/80 px-1 text-[10px] font-medium text-slate-600 dark:bg-slate-700/60 dark:text-slate-400"
                     >
@@ -513,7 +516,7 @@ onUnmounted(() => {
                 <button
                     @click="zoomIn"
                     class="dark:hover:bg-slate-750 cursor-pointer rounded-xl bg-slate-100 p-1.5 text-slate-700 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
-                    title="Zoom In"
+                    :title="t('tree.zoom_in')"
                 >
                     <ZoomIn class="h-3.5 w-3.5" />
                 </button>
@@ -521,7 +524,7 @@ onUnmounted(() => {
                 <button
                     @click="zoomOut"
                     class="dark:hover:bg-slate-750 cursor-pointer rounded-xl bg-slate-100 p-1.5 text-slate-700 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
-                    title="Zoom Out"
+                    :title="t('tree.zoom_out')"
                 >
                     <ZoomOut class="h-3.5 w-3.5" />
                 </button>
@@ -530,13 +533,15 @@ onUnmounted(() => {
                     @click="toggleFullscreen"
                     class="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-indigo-600/90 px-2.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition-all hover:bg-indigo-600 active:scale-95"
                     :title="
-                        isFullscreen ? 'Exit Full Screen (Esc)' : 'Full Screen'
+                        isFullscreen
+                            ? t('tree.exit_fullscreen_esc')
+                            : t('tree.fullscreen')
                     "
                 >
                     <Shrink v-if="isFullscreen" class="h-3.5 w-3.5" />
                     <Expand v-else class="h-3.5 w-3.5" />
                     <span class="hidden sm:inline">{{
-                        isFullscreen ? 'Exit' : 'Full Screen'
+                        isFullscreen ? t('tree.exit') : t('tree.fullscreen')
                     }}</span>
                 </button>
             </div>
@@ -553,13 +558,15 @@ onUnmounted(() => {
                         class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-md transition-all hover:bg-indigo-500 active:scale-95"
                         :title="
                             isFullscreen
-                                ? 'Exit Full Screen (Esc)'
-                                : 'Expand to Full Screen'
+                                ? t('tree.exit_fullscreen_esc')
+                                : t('tree.expand_fullscreen')
                         "
                     >
                         <Shrink v-if="isFullscreen" class="h-3.5 w-3.5" />
                         <Expand v-else class="h-3.5 w-3.5" />
-                        <span>{{ isFullscreen ? 'Exit' : 'Full Screen' }}</span>
+                        <span>{{
+                            isFullscreen ? t('tree.exit') : t('tree.fullscreen')
+                        }}</span>
                     </button>
 
                     <!-- Zoom controls -->
@@ -569,21 +576,21 @@ onUnmounted(() => {
                         <button
                             @click="zoomIn"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
-                            title="Zoom In"
+                            :title="t('tree.zoom_in')"
                         >
                             <ZoomIn class="h-3.5 w-3.5" />
                         </button>
                         <button
                             @click="zoomOut"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
-                            title="Zoom Out"
+                            :title="t('tree.zoom_out')"
                         >
                             <ZoomOut class="h-3.5 w-3.5" />
                         </button>
                         <button
                             @click="resetZoom"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
-                            title="Reset / Fit Zoom"
+                            :title="t('tree.reset_fit_zoom')"
                         >
                             <Maximize2 class="h-3.5 w-3.5" />
                         </button>
@@ -598,7 +605,7 @@ onUnmounted(() => {
                     <button
                         @click="isControlsCollapsed = true"
                         class="ml-auto cursor-pointer rounded-xl bg-slate-100 p-1.5 text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
-                        title="Minimize Controls"
+                        :title="t('tree.minimize_controls')"
                     >
                         <ChevronLeft class="h-4 w-4" />
                     </button>
@@ -629,10 +636,10 @@ onUnmounted(() => {
                         "
                         @click="emit('change-root', props.rootPersonId)"
                         class="ml-1 flex cursor-pointer items-center gap-1 rounded-md bg-indigo-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white transition-colors hover:bg-indigo-500"
-                        title="Reset focus to my root person"
+                        :title="t('tree.reset_focus_title')"
                     >
                         <RotateCcw class="h-3 w-3" />
-                        <span>Reset</span>
+                        <span>{{ t('common.reset') }}</span>
                     </button>
                 </div>
 
@@ -647,21 +654,21 @@ onUnmounted(() => {
                             <Layers
                                 class="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400"
                             />
-                            Ancestors:
+                            {{ t('tree.ancestors_label') }}
                         </label>
                         <select
                             v-model.number="ancestorLevels"
                             class="cursor-pointer rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 transition-colors focus:border-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         >
-                            <option :value="0">0 (Hide)</option>
-                            <option :value="1">1 (Parents)</option>
-                            <option :value="2">2 (Grandparents)</option>
-                            <option :value="3">3 (Gt-Grandparents)</option>
-                            <option :value="4">4 Gen</option>
-                            <option :value="5">5 Gen</option>
-                            <option :value="6">6 Gen</option>
-                            <option :value="7">7 Gen</option>
-                            <option :value="8">8 Gen</option>
+                            <option :value="0">{{ t('tree.opt_hide') }}</option>
+                            <option :value="1">{{ t('tree.opt_parents') }}</option>
+                            <option :value="2">{{ t('tree.opt_grandparents') }}</option>
+                            <option :value="3">{{ t('tree.opt_gt_grandparents') }}</option>
+                            <option :value="4">{{ t('tree.gen_short', { n: 4 }) }}</option>
+                            <option :value="5">{{ t('tree.gen_short', { n: 5 }) }}</option>
+                            <option :value="6">{{ t('tree.gen_short', { n: 6 }) }}</option>
+                            <option :value="7">{{ t('tree.gen_short', { n: 7 }) }}</option>
+                            <option :value="8">{{ t('tree.gen_short', { n: 8 }) }}</option>
                         </select>
                     </div>
 
@@ -673,21 +680,21 @@ onUnmounted(() => {
                             <Layers
                                 class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                             />
-                            Descendants:
+                            {{ t('tree.descendants_label') }}
                         </label>
                         <select
                             v-model.number="descendantLevels"
                             class="cursor-pointer rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 transition-colors focus:border-emerald-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         >
-                            <option :value="0">0 (Hide)</option>
-                            <option :value="1">1 (Children)</option>
-                            <option :value="2">2 (Grandchildren)</option>
-                            <option :value="3">3 (Gt-Grandchildren)</option>
-                            <option :value="4">4 Gen</option>
-                            <option :value="5">5 Gen</option>
-                            <option :value="6">6 Gen</option>
-                            <option :value="7">7 Gen</option>
-                            <option :value="8">8 Gen</option>
+                            <option :value="0">{{ t('tree.opt_hide') }}</option>
+                            <option :value="1">{{ t('tree.opt_children') }}</option>
+                            <option :value="2">{{ t('tree.opt_grandchildren') }}</option>
+                            <option :value="3">{{ t('tree.opt_gt_grandchildren') }}</option>
+                            <option :value="4">{{ t('tree.gen_short', { n: 4 }) }}</option>
+                            <option :value="5">{{ t('tree.gen_short', { n: 5 }) }}</option>
+                            <option :value="6">{{ t('tree.gen_short', { n: 6 }) }}</option>
+                            <option :value="7">{{ t('tree.gen_short', { n: 7 }) }}</option>
+                            <option :value="8">{{ t('tree.gen_short', { n: 8 }) }}</option>
                         </select>
                     </div>
                 </div>
@@ -720,7 +727,7 @@ onUnmounted(() => {
                 <p
                     class="mt-4 text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
-                    Rendering visual tree graph...
+                    {{ t('tree.rendering_graph') }}
                 </p>
             </div>
 
@@ -755,7 +762,7 @@ onUnmounted(() => {
                             v-if="spouseParentsExist"
                             class="rounded-full border border-rose-300 bg-rose-100 px-3 py-1 text-[11px] font-bold tracking-widest text-rose-700 uppercase shadow-md dark:border-rose-800/50 dark:bg-rose-950/80 dark:text-rose-300"
                         >
-                            + Spouse Lineage
+                            {{ t('tree.spouse_lineage_badge') }}
                         </span>
                     </div>
 
@@ -855,7 +862,7 @@ onUnmounted(() => {
                                         <span
                                             class="rounded-md bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold tracking-wider text-indigo-700 uppercase dark:bg-indigo-500/20 dark:text-indigo-300"
                                         >
-                                            Tree Focus
+                                            {{ t('tree.tree_focus') }}
                                         </span>
                                         <h3
                                             class="mt-1 truncate text-sm font-extrabold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300"
@@ -871,7 +878,7 @@ onUnmounted(() => {
                                             –
                                             {{
                                                 primaryPerson.death_year ||
-                                                'Present'
+                                                t('common.present')
                                             }}
                                         </p>
                                     </div>
@@ -894,7 +901,7 @@ onUnmounted(() => {
                                 <!-- Marriage connector heart badge -->
                                 <div
                                     class="flex h-8 w-8 items-center justify-center rounded-full border border-rose-300 bg-rose-100 text-rose-500 shadow-md dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-400"
-                                    title="Spouse"
+                                    :title="t('tree.spouse')"
                                 >
                                     <Heart class="h-4 w-4 fill-rose-500/30" />
                                 </div>
@@ -933,7 +940,7 @@ onUnmounted(() => {
                                                     <span
                                                         class="rounded-md bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold tracking-wider text-rose-700 uppercase dark:bg-rose-500/20 dark:text-rose-300"
                                                     >
-                                                        Spouse
+                                                        {{ t('tree.spouse') }}
                                                     </span>
                                                     <button
                                                         @click.stop="
@@ -942,9 +949,9 @@ onUnmounted(() => {
                                                             )
                                                         "
                                                         class="cursor-pointer text-[10px] text-slate-500 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                                                        title="Set as Tree Focus"
+                                                        :title="t('tree.set_as_tree_focus')"
                                                     >
-                                                        Focus
+                                                        {{ t('tree.focus') }}
                                                     </button>
                                                 </div>
                                                 <h3
@@ -988,9 +995,11 @@ onUnmounted(() => {
                                 class="h-3.5 w-3.5 text-purple-600 dark:text-purple-400"
                             />
                             <span
-                                >Focus Person Siblings ({{
-                                    treeData.siblings.length
-                                }})</span
+                                >{{
+                                    t('tree.focus_siblings_badge', {
+                                        count: treeData.siblings.length,
+                                    })
+                                }}</span
                             >
                         </div>
                         <div
@@ -998,7 +1007,7 @@ onUnmounted(() => {
                             class="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-100 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-700 uppercase shadow-md dark:border-rose-800/50 dark:bg-rose-950/80 dark:text-rose-300"
                         >
                             <Users class="h-3.5 w-3.5 text-rose-500" />
-                            <span>+ Spouse Siblings</span>
+                            <span>{{ t('tree.spouse_siblings_badge') }}</span>
                         </div>
                     </div>
 
@@ -1041,10 +1050,10 @@ onUnmounted(() => {
                                         >
                                             {{
                                                 sibling.sex === 'M'
-                                                    ? 'Brother'
+                                                    ? t('tree.brother')
                                                     : sibling.sex === 'F'
-                                                      ? 'Sister'
-                                                      : 'Sibling'
+                                                      ? t('tree.sister')
+                                                      : t('tree.sibling')
                                             }}
                                         </span>
                                         <button
@@ -1052,9 +1061,9 @@ onUnmounted(() => {
                                                 handleChangeRoot(sibling.id)
                                             "
                                             class="ml-1 cursor-pointer text-[10px] font-bold text-indigo-600 hover:underline dark:text-indigo-400"
-                                            title="Set as Tree Focus"
+                                            :title="t('tree.set_as_tree_focus')"
                                         >
-                                            Focus
+                                            {{ t('tree.focus') }}
                                         </button>
                                     </div>
                                     <div
@@ -1066,7 +1075,7 @@ onUnmounted(() => {
                                         class="text-[10px] font-medium text-slate-500 dark:text-slate-400"
                                     >
                                         {{ sibling.birth_year || '?' }} –
-                                        {{ sibling.death_year || 'Present' }}
+                                        {{ sibling.death_year || t('common.present') }}
                                     </div>
                                 </div>
                             </div>
@@ -1083,7 +1092,12 @@ onUnmounted(() => {
                                     :key="sp.id"
                                     @click="handlePersonSelect(sp.id)"
                                     class="flex cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-1.5 transition-colors hover:bg-rose-100 dark:border-rose-800/80 dark:bg-rose-950/70 dark:hover:bg-rose-900/80"
-                                    :title="`Spouse of ${sibling.name}: ${sp.name}`"
+                                    :title="
+                                        t('tree.spouse_of', {
+                                            person: sibling.name,
+                                            spouse: sp.name,
+                                        })
+                                    "
                                 >
                                     <Heart
                                         class="h-3 w-3 shrink-0 fill-rose-500/40 text-rose-500"
@@ -1162,11 +1176,11 @@ onUnmounted(() => {
                                                     >
                                                         {{
                                                             spSib.sex === 'M'
-                                                                ? "Spouse's Brother"
+                                                                ? t('tree.spouses_brother')
                                                                 : spSib.sex ===
                                                                     'F'
-                                                                  ? "Spouse's Sister"
-                                                                  : 'Spouse Sibling'
+                                                                  ? t('tree.spouses_sister')
+                                                                  : t('tree.spouse_sibling')
                                                         }}
                                                     </span>
                                                     <button
@@ -1176,9 +1190,9 @@ onUnmounted(() => {
                                                             )
                                                         "
                                                         class="ml-1 cursor-pointer text-[10px] font-bold text-indigo-600 hover:underline dark:text-indigo-400"
-                                                        title="Set as Tree Focus"
+                                                        :title="t('tree.set_as_tree_focus')"
                                                     >
-                                                        Focus
+                                                        {{ t('tree.focus') }}
                                                     </button>
                                                 </div>
                                                 <div
@@ -1195,7 +1209,7 @@ onUnmounted(() => {
                                                     –
                                                     {{
                                                         spSib.death_year ||
-                                                        'Present'
+                                                        t('common.present')
                                                     }}
                                                 </div>
                                             </div>
@@ -1215,7 +1229,12 @@ onUnmounted(() => {
                                                     handlePersonSelect(sp.id)
                                                 "
                                                 class="flex cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-1.5 transition-colors hover:bg-rose-100 dark:border-rose-800/80 dark:bg-rose-950/70 dark:hover:bg-rose-900/80"
-                                                :title="`Spouse of ${spSib.name}: ${sp.name}`"
+                                                :title="
+                                                    t('tree.spouse_of', {
+                                                        person: spSib.name,
+                                                        spouse: sp.name,
+                                                    })
+                                                "
                                             >
                                                 <Heart
                                                     class="h-3 w-3 shrink-0 fill-rose-500/40 text-rose-500"

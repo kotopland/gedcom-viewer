@@ -12,6 +12,9 @@ import {
     ZoomOut,
 } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
 
 const props = defineProps<{
     rootPersonId: string | null;
@@ -255,19 +258,19 @@ const getSectorLabel = (sector: any) => {
 
 const getSectorDates = (person: any) => {
     const b = person.birth_year
-        ? `b.${person.birth_year}`
+        ? `${t('common.born_short')}${person.birth_year}`
         : person.birth_date
-          ? `b.${person.birth_date}`
+          ? `${t('common.born_short')}${person.birth_date}`
           : '';
     const m = person.marriage_year
-        ? `m.${person.marriage_year}`
+        ? `${t('common.married_short')}${person.marriage_year}`
         : person.marriage_date
-          ? `m.${person.marriage_date}`
+          ? `${t('common.married_short')}${person.marriage_date}`
           : '';
     const d = person.death_year
-        ? `d.${person.death_year}`
+        ? `${t('common.died_short')}${person.death_year}`
         : person.death_date
-          ? `d.${person.death_date}`
+          ? `${t('common.died_short')}${person.death_date}`
           : '';
 
     const parts = [b, m, d].filter(Boolean);
@@ -277,24 +280,24 @@ const getSectorDates = (person: any) => {
 
 const getRelationTitle = (sector: any) => {
     if (sector.gen === 0) {
-        return 'Focus Person';
+        return t('tree.focus_person');
     }
 
     if (sector.gen === 1) {
-        return sector.index % 2 === 0 ? 'Father' : 'Mother';
+        return sector.index % 2 === 0 ? t('modal.father') : t('modal.mother');
     }
 
     if (sector.gen === 2) {
         return sector.index === 4
-            ? 'Paternal Grandfather'
+            ? t('fan.paternal_grandfather')
             : sector.index === 5
-              ? 'Paternal Grandmother'
+              ? t('fan.paternal_grandmother')
               : sector.index === 6
-                ? 'Maternal Grandfather'
-                : 'Maternal Grandmother';
+                ? t('fan.maternal_grandfather')
+                : t('fan.maternal_grandmother');
     }
 
-    return `Generation ${sector.gen} Ancestor`;
+    return t('fan.gen_ancestor', { gen: sector.gen });
 };
 
 const handleSectorClick = (personId: string) => {
@@ -511,7 +514,7 @@ const onWheel = (e: WheelEvent) => {
                     <SlidersHorizontal
                         class="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400"
                     />
-                    <span>Fan Controls</span>
+                    <span>{{ t('fan.controls') }}</span>
                     <ChevronRight class="h-3.5 w-3.5 text-slate-400" />
                 </button>
             </div>
@@ -528,7 +531,7 @@ const onWheel = (e: WheelEvent) => {
                     >
                         <Shrink v-if="isFullscreen" class="h-3.5 w-3.5" />
                         <Expand v-else class="h-3.5 w-3.5" />
-                        <span>{{ isFullscreen ? 'Exit' : 'Full Screen' }}</span>
+                        <span>{{ isFullscreen ? t('tree.exit') : t('tree.fullscreen') }}</span>
                     </button>
 
                     <!-- Zoom Controls -->
@@ -538,21 +541,21 @@ const onWheel = (e: WheelEvent) => {
                         <button
                             @click="zoomIn"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
-                            title="Zoom In"
+                            :title="t('tree.zoom_in')"
                         >
                             <ZoomIn class="h-3.5 w-3.5" />
                         </button>
                         <button
                             @click="zoomOut"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
-                            title="Zoom Out"
+                            :title="t('tree.zoom_out')"
                         >
                             <ZoomOut class="h-3.5 w-3.5" />
                         </button>
                         <button
                             @click="resetZoom"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
-                            title="Reset Fit View"
+                            :title="t('tree.reset_view')"
                         >
                             <Maximize2 class="h-3.5 w-3.5" />
                         </button>
@@ -575,39 +578,39 @@ const onWheel = (e: WheelEvent) => {
                     <div class="flex items-center gap-1.5">
                         <label
                             class="text-[11px] font-semibold text-slate-600 dark:text-slate-400"
-                            >Generations:</label
+                            >{{ t('fan.generations_label') }}</label
                         >
                         <select
                             v-model.number="generationDepth"
                             class="cursor-pointer rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         >
-                            <option :value="2">2 Gen</option>
-                            <option :value="3">3 Gen</option>
-                            <option :value="4">4 Gen</option>
-                            <option :value="5">5 Gen</option>
-                            <option :value="6">6 Gen</option>
-                            <option :value="7">7 Gen</option>
-                            <option :value="8">8 Gen</option>
+                            <option :value="2">{{ t('tree.gen_short', { n: 2 }) }}</option>
+                            <option :value="3">{{ t('tree.gen_short', { n: 3 }) }}</option>
+                            <option :value="4">{{ t('tree.gen_short', { n: 4 }) }}</option>
+                            <option :value="5">{{ t('tree.gen_short', { n: 5 }) }}</option>
+                            <option :value="6">{{ t('tree.gen_short', { n: 6 }) }}</option>
+                            <option :value="7">{{ t('tree.gen_short', { n: 7 }) }}</option>
+                            <option :value="8">{{ t('tree.gen_short', { n: 8 }) }}</option>
                         </select>
                     </div>
 
                     <div class="flex items-center gap-1.5">
                         <label
                             class="text-[11px] font-semibold text-slate-600 dark:text-slate-400"
-                            >Colors:</label
+                            >{{ t('fan.colors_label') }}</label
                         >
                         <select
                             v-model="colorScheme"
                             class="cursor-pointer rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         >
                             <option value="lineage">
-                                Lineage (Paternal / Maternal)
+                                {{ t('fan.color_lineage') }}
                             </option>
                             <option value="generation">
-                                By Generation Level
+                                {{ t('fan.color_generation') }}
                             </option>
                             <option value="monochrome">
-                                Monochrome / Clean
+                                {{ t('fan.color_monochrome') }}
                             </option>
                         </select>
                     </div>
@@ -622,7 +625,7 @@ const onWheel = (e: WheelEvent) => {
                         "
                     >
                         <Layers class="h-3.5 w-3.5" />
-                        <span>Gallery List</span>
+                        <span>{{ t('fan.gallery_list') }}</span>
                     </button>
                 </div>
             </div>
@@ -653,7 +656,7 @@ const onWheel = (e: WheelEvent) => {
                     <p
                         class="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-300"
                     >
-                        Rendering Ancestry Fan Chart...
+                        {{ t('fan.loading') }}
                     </p>
                 </div>
 
@@ -956,7 +959,7 @@ const onWheel = (e: WheelEvent) => {
                                     "
                                     ><span
                                         class="font-bold text-indigo-300 opacity-85"
-                                        >b.</span
+                                        >{{ t('common.born_short') }}</span
                                     >
                                     {{
                                         hoveredPerson.birth_date ||
@@ -970,7 +973,7 @@ const onWheel = (e: WheelEvent) => {
                                     "
                                     class="text-rose-300"
                                     ><span class="font-bold opacity-85"
-                                        >m.</span
+                                        >{{ t('common.married_short') }}</span
                                     >
                                     {{
                                         hoveredPerson.marriage_date ||
@@ -984,7 +987,7 @@ const onWheel = (e: WheelEvent) => {
                                     "
                                     ><span
                                         class="font-bold text-indigo-300 opacity-85"
-                                        >d.</span
+                                        >{{ t('common.died_short') }}</span
                                     >
                                     {{
                                         hoveredPerson.death_date ||
@@ -1003,7 +1006,7 @@ const onWheel = (e: WheelEvent) => {
                             @click="emit('change-root', hoveredPerson.id)"
                             class="ml-3 cursor-pointer rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-500"
                         >
-                            Focus
+                            {{ t('tree.focus') }}
                         </button>
                     </div>
                 </div>
@@ -1021,13 +1024,13 @@ const onWheel = (e: WheelEvent) => {
                         <User
                             class="h-4 w-4 text-indigo-600 dark:text-indigo-400"
                         />
-                        Fan Chart Ancestors ({{ fanSectors.length }})
+                        {{ t('fan.ancestors_heading', { count: fanSectors.length }) }}
                     </h3>
                     <button
                         @click="showAncestorList = false"
                         class="cursor-pointer text-[11px] font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white"
                     >
-                        Hide
+                        {{ t('common.hide') }}
                     </button>
                 </div>
 
@@ -1074,7 +1077,7 @@ const onWheel = (e: WheelEvent) => {
                                     "
                                     class="text-slate-700 dark:text-slate-300"
                                 >
-                                    b.{{
+                                    {{ t('common.born_short') }}{{
                                         sec.person.birth_year ||
                                         sec.person.birth_date
                                     }}
@@ -1086,7 +1089,7 @@ const onWheel = (e: WheelEvent) => {
                                     "
                                     class="text-rose-600 dark:text-rose-400"
                                 >
-                                    m.{{
+                                    {{ t('common.married_short') }}{{
                                         sec.person.marriage_year ||
                                         sec.person.marriage_date
                                     }}
@@ -1098,7 +1101,7 @@ const onWheel = (e: WheelEvent) => {
                                     "
                                     class="text-slate-700 dark:text-slate-300"
                                 >
-                                    d.{{
+                                    {{ t('common.died_short') }}{{
                                         sec.person.death_year ||
                                         sec.person.death_date
                                     }}

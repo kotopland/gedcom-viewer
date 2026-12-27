@@ -17,9 +17,8 @@ const { t } = useLocale();
 
 defineOptions({
     layout: {
-        title: 'Account Waiting Room',
-        description:
-            'Your account is in the waiting room pending superuser approval & lineage assignment.',
+        title: 'auth.waiting_room_title',
+        description: 'auth.waiting_room_desc',
     },
 });
 
@@ -67,7 +66,7 @@ const checkStatus = () => {
             <div
                 class="text-[11px] font-extrabold tracking-wider text-slate-400 uppercase"
             >
-                Setup Requirements Status
+                {{ t('auth.setup_requirements') }}
             </div>
 
             <!-- Card 1: Superuser Verification -->
@@ -93,15 +92,15 @@ const checkStatus = () => {
                     </div>
                     <div>
                         <div class="text-xs font-extrabold">
-                            Administrator Verification
+                            {{ t('auth.admin_verification') }}
                         </div>
                         <div
                             class="text-[11px] text-slate-500 dark:text-slate-400"
                         >
                             {{
                                 isVerified
-                                    ? 'Verified by Administrator'
-                                    : 'Awaiting Administrator Approval'
+                                    ? t('auth.verified_by_admin')
+                                    : t('auth.awaiting_admin_approval')
                             }}
                         </div>
                     </div>
@@ -115,7 +114,7 @@ const checkStatus = () => {
                             : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
                     "
                 >
-                    {{ isVerified ? 'Verified' : 'Pending' }}
+                    {{ isVerified ? t('admin.verified') : t('admin.unverified') }}
                 </span>
             </div>
 
@@ -142,15 +141,15 @@ const checkStatus = () => {
                     </div>
                     <div>
                         <div class="text-xs font-extrabold">
-                            Lineage Person Assignment
+                            {{ t('auth.lineage_assignment') }}
                         </div>
                         <div
                             class="text-[11px] text-slate-500 dark:text-slate-400"
                         >
                             {{
                                 hasStartPerson
-                                    ? 'Lineage Root Person Assigned'
-                                    : 'Awaiting Start Person Assignment (start_person_id)'
+                                    ? t('auth.lineage_assigned')
+                                    : t('auth.awaiting_lineage')
                             }}
                         </div>
                     </div>
@@ -164,7 +163,7 @@ const checkStatus = () => {
                             : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
                     "
                 >
-                    {{ hasStartPerson ? 'Assigned' : 'Pending' }}
+                    {{ hasStartPerson ? t('auth.assigned') : t('admin.unverified') }}
                 </span>
             </div>
         </div>
@@ -177,7 +176,7 @@ const checkStatus = () => {
                 class="w-full cursor-pointer font-bold"
             >
                 <RefreshCw class="mr-2 h-4 w-4" />
-                Refresh Status
+                {{ t('auth.refresh_status') }}
             </Button>
 
             <Button
@@ -187,7 +186,7 @@ const checkStatus = () => {
             >
                 <Link :href="logout()" method="post" as="button">
                     <LogOut class="mr-2 h-4 w-4" />
-                    Log out
+                    {{ t('common.logout') }}
                 </Link>
             </Button>
         </div>

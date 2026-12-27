@@ -15,7 +15,7 @@ import { useLocale } from '@/composables/useLocale';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { User } from '@/types/auth';
 
-const { t } = useLocale();
+const { locale, t } = useLocale();
 
 type MiniIndividual = {
     id: string;
@@ -65,7 +65,7 @@ const updateStartPerson = (userId: number, startPersonId: string | null) => {
 };
 
 const deleteUser = (userId: number) => {
-    if (confirm('Are you sure you want to delete this user?')) {
+    if (confirm(t('admin.confirm_delete_user'))) {
         router.delete(`/admin/users/${userId}`, { preserveScroll: true });
     }
 };
@@ -96,12 +96,16 @@ const deleteUser = (userId: number) => {
                         class="border-b border-sidebar-border/70 bg-muted/50 font-medium text-muted-foreground"
                     >
                         <tr>
-                            <th class="px-4 py-3">User</th>
-                            <th class="px-4 py-3">Role</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Assigned Start Person</th>
-                            <th class="px-4 py-3">Joined</th>
-                            <th class="px-4 py-3 text-right">Actions</th>
+                            <th class="px-4 py-3">{{ t('admin.col_user') }}</th>
+                            <th class="px-4 py-3">{{ t('admin.col_role') }}</th>
+                            <th class="px-4 py-3">{{ t('admin.col_status') }}</th>
+                            <th class="px-4 py-3">
+                                {{ t('admin.col_start_person') }}
+                            </th>
+                            <th class="px-4 py-3">{{ t('admin.col_joined') }}</th>
+                            <th class="px-4 py-3 text-right">
+                                {{ t('admin.col_actions') }}
+                            </th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-sidebar-border/50">
@@ -124,14 +128,14 @@ const deleteUser = (userId: number) => {
                                     class="inline-flex items-center gap-1.5 rounded-full bg-purple-500/10 px-2.5 py-0.5 text-xs font-medium text-purple-600 dark:text-purple-400"
                                 >
                                     <ShieldCheck class="h-3.5 w-3.5" />
-                                    Superuser
+                                    {{ t('admin.superuser') }}
                                 </span>
                                 <span
                                     v-else
                                     class="inline-flex items-center gap-1.5 rounded-full bg-slate-500/10 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-400"
                                 >
                                     <Shield class="h-3.5 w-3.5" />
-                                    Normal User
+                                    {{ t('admin.normal_user') }}
                                 </span>
                             </td>
                             <td class="px-4 py-3">
@@ -140,14 +144,14 @@ const deleteUser = (userId: number) => {
                                     class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400"
                                 >
                                     <CheckCircle class="h-3.5 w-3.5" />
-                                    Verified
+                                    {{ t('admin.verified') }}
                                 </span>
                                 <span
                                     v-else
                                     class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400"
                                 >
                                     <ShieldAlert class="h-3.5 w-3.5" />
-                                    Pending Verification
+                                    {{ t('admin.pending_verification') }}
                                 </span>
                             </td>
 
@@ -157,7 +161,7 @@ const deleteUser = (userId: number) => {
                                     v-if="user.is_superuser"
                                     class="text-xs text-muted-foreground italic"
                                 >
-                                    Full Tree Access (Superuser)
+                                    {{ t('admin.full_tree_superuser') }}
                                 </div>
                                 <div v-else class="flex items-center gap-2">
                                     <select
@@ -174,7 +178,7 @@ const deleteUser = (userId: number) => {
                                         "
                                     >
                                         <option value="">
-                                            None (Full Tree Access)
+                                            {{ t('admin.none_full_access') }}
                                         </option>
                                         <option
                                             v-for="ind in individuals"
@@ -184,7 +188,7 @@ const deleteUser = (userId: number) => {
                                             {{ ind.name }} ({{ ind.id
                                             }}{{
                                                 ind.birth_year
-                                                    ? `, b. ${ind.birth_year}`
+                                                    ? `, ${t('common.born_short')} ${ind.birth_year}`
                                                     : ''
                                             }})
                                         </option>
@@ -196,7 +200,9 @@ const deleteUser = (userId: number) => {
                                 {{
                                     new Date(
                                         user.created_at,
-                                    ).toLocaleDateString()
+                                    ).toLocaleDateString(
+                                        locale === 'nb' ? 'nb-NO' : 'en-US',
+                                    )
                                 }}
                             </td>
 
@@ -214,7 +220,7 @@ const deleteUser = (userId: number) => {
                                             @click="verifyUser(user.id)"
                                         >
                                             <UserCheck class="h-3.5 w-3.5" />
-                                            Verify
+                                            {{ t('admin.verify') }}
                                         </Button>
                                         <Button
                                             v-else-if="
@@ -226,7 +232,7 @@ const deleteUser = (userId: number) => {
                                             @click="unverifyUser(user.id)"
                                         >
                                             <UserX class="h-3.5 w-3.5" />
-                                            Unverify
+                                            {{ t('admin.unverify') }}
                                         </Button>
                                     </template>
 
@@ -240,8 +246,8 @@ const deleteUser = (userId: number) => {
                                     >
                                         {{
                                             user.is_superuser
-                                                ? 'Demote'
-                                                : 'Make Superuser'
+                                                ? t('admin.demote')
+                                                : t('admin.make_superuser')
                                         }}
                                     </Button>
 

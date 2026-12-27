@@ -19,7 +19,10 @@ import {
 } from '@lucide/vue';
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
+import { useLocale } from '@/composables/useLocale';
 import AppLayout from '@/layouts/AppLayout.vue';
+
+const { t } = useLocale();
 
 defineOptions({
     layout: AppLayout,
@@ -61,7 +64,7 @@ const onFacesFileChange = (e: Event) => {
 
 const uploadGedcomFile = async () => {
     if (!selectedFile.value) {
-        errorMessage.value = 'Please select a .ged or .gedcom file to upload.';
+        errorMessage.value = t('dashboard.err_select_ged');
 
         return;
     }
@@ -84,8 +87,7 @@ const uploadGedcomFile = async () => {
         });
 
         if (res.status === 413) {
-            errorMessage.value =
-                'The uploaded file exceeds the server max upload limit (413 Content Too Large). Please increase upload_max_filesize / post_max_size in php.ini and client_max_body_size in Nginx.';
+            errorMessage.value = t('dashboard.err_413');
 
             return;
         }
@@ -93,7 +95,10 @@ const uploadGedcomFile = async () => {
         const contentType = res.headers.get('content-type') || '';
 
         if (!contentType.includes('application/json')) {
-            errorMessage.value = `Server error (${res.status} ${res.statusText}). The file may be exceeding server upload limits.`;
+            errorMessage.value = t('dashboard.err_server', {
+                status: res.status,
+                statusText: res.statusText,
+            });
 
             return;
         }
@@ -101,8 +106,7 @@ const uploadGedcomFile = async () => {
         const json = await res.json();
 
         if (res.ok) {
-            statusMessage.value =
-                json.message || 'GEDCOM file uploaded and parsed successfully.';
+            statusMessage.value = json.message || t('dashboard.ged_success');
             selectedFile.value = null;
 
             if (fileInputRef.value) {
@@ -110,12 +114,11 @@ const uploadGedcomFile = async () => {
             }
         } else {
             errorMessage.value =
-                json.message || json.error || 'Failed to upload GEDCOM file.';
+                json.message || json.error || t('dashboard.ged_failed');
         }
     } catch (e: any) {
         console.error('GEDCOM upload failed:', e);
-        errorMessage.value =
-            e.message || 'An unexpected error occurred during file upload.';
+        errorMessage.value = e.message || t('dashboard.ged_unexpected');
     } finally {
         isUploading.value = false;
     }
@@ -123,7 +126,7 @@ const uploadGedcomFile = async () => {
 
 const uploadFacesFile = async () => {
     if (!selectedFacesFile.value) {
-        errorMessage.value = 'Please select a faces.json file to upload.';
+        errorMessage.value = t('dashboard.err_select_faces');
 
         return;
     }
@@ -148,8 +151,7 @@ const uploadFacesFile = async () => {
         const json = await res.json();
 
         if (res.ok) {
-            statusMessage.value =
-                json.message || 'Face tags uploaded and applied successfully!';
+            statusMessage.value = json.message || t('dashboard.faces_success');
             selectedFacesFile.value = null;
 
             if (facesFileInputRef.value) {
@@ -157,14 +159,11 @@ const uploadFacesFile = async () => {
             }
         } else {
             errorMessage.value =
-                json.message ||
-                json.error ||
-                'Failed to upload faces.json file.';
+                json.message || json.error || t('dashboard.faces_failed');
         }
     } catch (e: any) {
         console.error('Faces upload failed:', e);
-        errorMessage.value =
-            e.message || 'An unexpected error occurred during faces upload.';
+        errorMessage.value = e.message || t('dashboard.faces_unexpected');
     } finally {
         isUploadingFaces.value = false;
     }
@@ -179,11 +178,7 @@ const copyCommand = (cmd: string) => {
 };
 
 const reimportArchive = async () => {
-    if (
-        !confirm(
-            'Re-importing will wipe the current family tree data and re-import the active ZIP archive (including media files, gedcom.ged, and faces.json). Continue?',
-        )
-    ) {
+    if (!confirm(t('dashboard.reimport_confirm'))) {
         return;
     }
 
@@ -197,15 +192,13 @@ const reimportArchive = async () => {
 
         if (res.ok) {
             statusMessage.value =
-                json.message || 'GEDCOM archive re-imported successfully!';
+                json.message || t('dashboard.reimport_success');
         } else {
-            errorMessage.value =
-                json.error || 'Failed to re-import GEDCOM archive.';
+            errorMessage.value = json.error || t('dashboard.reimport_failed');
         }
     } catch (e: any) {
         console.error('Reimport failed:', e);
-        errorMessage.value =
-            e.message || 'An unexpected error occurred during re-import.';
+        errorMessage.value = e.message || t('dashboard.reimport_unexpected');
     } finally {
         isReimporting.value = false;
     }
@@ -213,7 +206,7 @@ const reimportArchive = async () => {
 </script>
 
 <template>
-    <Head title="Admin Dashboard" />
+    <Head :title="t('dashboard.title')" />
 
     <div class="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
         <!-- Header Title Banner -->
@@ -225,14 +218,13 @@ const reimportArchive = async () => {
                     class="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/20 px-2.5 py-0.5 text-xs font-semibold text-purple-300"
                 >
                     <ShieldCheck class="h-3.5 w-3.5" />
-                    Superuser Control Panel
+                    {{ t('dashboard.badge') }}
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight">
-                    Superuser Dashboard
+                    {{ t('dashboard.heading') }}
                 </h1>
                 <p class="text-xs text-slate-300">
-                    System administration, user verification, and GEDCOM data
-                    management.
+                    {{ t('dashboard.subtitle') }}
                 </p>
             </div>
 
@@ -242,14 +234,14 @@ const reimportArchive = async () => {
                     class="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-purple-500 active:scale-95"
                 >
                     <Users class="h-4 w-4" />
-                    Manage Users
+                    {{ t('dashboard.manage_users') }}
                 </Link>
                 <Link
                     href="/gedcom"
                     class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-500 active:scale-95"
                 >
                     <FolderArchive class="h-4 w-4" />
-                    View Family Tree
+                    {{ t('dashboard.view_tree') }}
                 </Link>
             </div>
         </div>
@@ -285,29 +277,19 @@ const reimportArchive = async () => {
                     </div>
                     <div class="space-y-1">
                         <h2 class="text-base font-bold text-foreground">
-                            Upload GEDCOM (.ged)
+                            {{ t('dashboard.upload_gedcom_title') }}
                         </h2>
                         <p
                             class="text-xs leading-relaxed text-muted-foreground"
                         >
-                            Upload a standalone
-                            <code
-                                class="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]"
-                                >.ged</code
-                            >
-                            file to update tree records while
-                            <strong
-                                >preserving existing extracted media
-                                files</strong
-                            >
-                            in cache.
+                            {{ t('dashboard.upload_gedcom_desc') }}
                         </p>
                     </div>
 
                     <div class="space-y-2 pt-2">
                         <label
                             class="block text-xs font-medium text-muted-foreground"
-                            >Select .ged / .gedcom File</label
+                            >{{ t('dashboard.select_ged_label') }}</label
                         >
                         <input
                             ref="fileInputRef"
@@ -332,8 +314,8 @@ const reimportArchive = async () => {
                         <FileText v-else class="h-4 w-4" />
                         {{
                             isUploading
-                                ? 'Uploading & Parsing .ged...'
-                                : 'Upload & Parse .ged'
+                                ? t('dashboard.uploading_ged')
+                                : t('dashboard.upload_ged_btn')
                         }}
                     </Button>
                 </div>
@@ -354,26 +336,20 @@ const reimportArchive = async () => {
                             href="/api/gedcom/download-face-script"
                             download="mft11_export_faces.py"
                             class="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 transition-colors hover:bg-amber-500/20 dark:text-amber-400"
-                            title="Download Python export script"
+                            :title="t('dashboard.download_script_title')"
                         >
                             <Download class="h-3.5 w-3.5" />
-                            Download Script
+                            {{ t('dashboard.download_script') }}
                         </a>
                     </div>
                     <div class="space-y-1">
                         <h2 class="text-base font-bold text-foreground">
-                            MacFamilyTree Face Tags
+                            {{ t('dashboard.faces_title') }}
                         </h2>
                         <p
                             class="text-xs leading-relaxed text-muted-foreground"
                         >
-                            Export face rectangles from your MacFamilyTree 11
-                            database package and upload
-                            <code
-                                class="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]"
-                                >faces.json</code
-                            >
-                            to apply cropped portraits.
+                            {{ t('dashboard.faces_desc') }}
                         </p>
                     </div>
 
@@ -385,8 +361,8 @@ const reimportArchive = async () => {
                         <Terminal class="h-3.5 w-3.5" />
                         <span>{{
                             showFacesInstructions
-                                ? 'Hide Instructions'
-                                : 'View Instructions & Guide'
+                                ? t('dashboard.hide_instructions')
+                                : t('dashboard.view_instructions')
                         }}</span>
                         <ChevronUp
                             v-if="showFacesInstructions"
@@ -400,28 +376,14 @@ const reimportArchive = async () => {
                         class="space-y-2 rounded-xl border border-sidebar-border bg-muted/70 p-3.5 text-xs text-muted-foreground"
                     >
                         <div class="text-[11px] font-semibold text-foreground">
-                            How to extract from MacFamilyTree 11:
+                            {{ t('dashboard.mft_how_to') }}
                         </div>
                         <ol
                             class="list-inside list-decimal space-y-1 text-[11px] leading-relaxed"
                         >
-                            <li>
-                                Right-click your
-                                <strong class="text-foreground">.mftpkg</strong>
-                                file in Finder and choose
-                                <em class="text-foreground"
-                                    >"Show Package Contents"</em
-                                >.
-                            </li>
-                            <li>
-                                Locate
-                                <code
-                                    class="rounded bg-background px-1 py-0.5 font-mono text-[10px] text-foreground"
-                                    >Database.sqlite</code
-                                >
-                                inside.
-                            </li>
-                            <li>Run the Python script in your Terminal:</li>
+                            <li>{{ t('dashboard.mft_step1') }}</li>
+                            <li>{{ t('dashboard.mft_step2') }}</li>
+                            <li>{{ t('dashboard.mft_step3') }}</li>
                         </ol>
                         <div
                             class="relative overflow-x-auto rounded-lg bg-slate-950 p-2.5 pr-8 font-mono text-[10px] text-slate-200"
@@ -438,7 +400,7 @@ const reimportArchive = async () => {
                                     )
                                 "
                                 class="absolute top-1.5 right-1.5 rounded bg-slate-800 p-1 text-slate-300 transition-colors hover:bg-slate-700"
-                                title="Copy command"
+                                :title="t('dashboard.copy_command')"
                             >
                                 <Check
                                     v-if="copySuccess"
@@ -448,15 +410,14 @@ const reimportArchive = async () => {
                             </button>
                         </div>
                         <p class="text-[10px] text-muted-foreground">
-                            Upload the generated
-                            <code class="font-mono">faces.json</code> below.
+                            {{ t('dashboard.mft_upload_hint') }}
                         </p>
                     </div>
 
                     <div class="space-y-2 pt-1">
                         <label
                             class="block text-xs font-medium text-muted-foreground"
-                            >Select faces.json File</label
+                            >{{ t('dashboard.select_faces_label') }}</label
                         >
                         <input
                             ref="facesFileInputRef"
@@ -481,8 +442,8 @@ const reimportArchive = async () => {
                         <Sparkles v-else class="h-4 w-4" />
                         {{
                             isUploadingFaces
-                                ? 'Uploading & Applying Faces...'
-                                : 'Upload & Apply Faces'
+                                ? t('dashboard.uploading_faces')
+                                : t('dashboard.upload_faces_btn')
                         }}
                     </Button>
                 </div>
@@ -499,19 +460,10 @@ const reimportArchive = async () => {
                         <FolderArchive class="h-5 w-5" />
                     </div>
                     <h2 class="text-base font-bold text-foreground">
-                        ZIP Archive Re-import
+                        {{ t('dashboard.reimport_title') }}
                     </h2>
                     <p class="text-xs leading-relaxed text-muted-foreground">
-                        Wipe current family tree data and re-import active ZIP
-                        archive containing media files,
-                        <code
-                            class="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]"
-                            >gedcom.ged</code
-                        >, and
-                        <code
-                            class="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]"
-                            >faces.json</code
-                        >.
+                        {{ t('dashboard.reimport_desc') }}
                     </p>
                 </div>
 
@@ -527,8 +479,8 @@ const reimportArchive = async () => {
                         />
                         {{
                             isReimporting
-                                ? 'Re-importing ZIP Archive...'
-                                : 'Re-import ZIP Archive'
+                                ? t('dashboard.reimporting')
+                                : t('dashboard.reimport_btn')
                         }}
                     </Button>
                 </div>
@@ -545,12 +497,10 @@ const reimportArchive = async () => {
                         <Users class="h-5 w-5" />
                     </div>
                     <h2 class="text-base font-bold text-foreground">
-                        User Management & Lineage
+                        {{ t('dashboard.users_card_title') }}
                     </h2>
                     <p class="text-xs leading-relaxed text-muted-foreground">
-                        Review newly registered accounts, verify pending normal
-                        users, configure superuser privileges, and set Start
-                        Person lineage restrictions for verified users.
+                        {{ t('dashboard.users_card_desc') }}
                     </p>
                 </div>
 
@@ -560,7 +510,7 @@ const reimportArchive = async () => {
                         class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-purple-600 text-xs font-bold text-white shadow-md transition-all hover:bg-purple-500 active:scale-98"
                     >
                         <Users class="h-4 w-4" />
-                        Open User Management
+                        {{ t('dashboard.open_users') }}
                     </Link>
                 </div>
             </div>

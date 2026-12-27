@@ -439,7 +439,7 @@ const switchTab = (tab: TabType) => {
                     <button
                         @click="isMobileMenuOpen = !isMobileMenuOpen"
                         class="cursor-pointer rounded-xl border border-slate-300 bg-slate-200 p-2 text-slate-700 transition-colors hover:text-slate-900 md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
-                        aria-label="Toggle Mobile Menu"
+                        :aria-label="t('common.toggle_mobile_menu')"
                     >
                         <X
                             v-if="isMobileMenuOpen"

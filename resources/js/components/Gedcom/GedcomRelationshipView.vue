@@ -292,15 +292,13 @@ const fetchRelationship = async () => {
         const json = await res.json();
 
         if (!res.ok) {
-            throw new Error(json.error || 'Could not calculate relationship.');
+            throw new Error(json.error || t('rel.error_calc'));
         }
 
         result.value = json as RelationshipResult;
     } catch (e: unknown) {
         error.value =
-            e instanceof Error
-                ? e.message
-                : 'Could not calculate relationship.';
+            e instanceof Error ? e.message : t('rel.error_calc');
         result.value = null;
     } finally {
         loading.value = false;
@@ -432,7 +430,7 @@ const normalizedLineageText = computed(() => {
                             type="button"
                             @click="clearPerson('a')"
                             class="cursor-pointer rounded-xl bg-white/80 p-1.5 text-slate-500 transition-colors hover:bg-white hover:text-slate-800 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white"
-                            title="Change Person A"
+                            :title="t('rel.change_person_a')"
                         >
                             <X class="h-4 w-4" />
                         </button>
@@ -462,13 +460,13 @@ const normalizedLineageText = computed(() => {
                             class="flex items-center justify-center gap-2 py-6 text-xs text-slate-500"
                         >
                             <Loader2 class="h-4 w-4 animate-spin" />
-                            <span>Searching...</span>
+                            <span>{{ t('rel.searching') }}</span>
                         </div>
                         <div
                             v-else-if="resultsA.length === 0"
                             class="py-6 text-center text-xs text-slate-500"
                         >
-                            No matching people found.
+                            {{ t('rel.no_matches') }}
                         </div>
                         <button
                             v-for="p in resultsA"
@@ -512,7 +510,7 @@ const normalizedLineageText = computed(() => {
                         @click="swapPeople"
                         :disabled="!personA && !personB"
                         class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-600 transition-all hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
-                        title="Swap Person A and Person B"
+                        :title="t('rel.swap')"
                     >
                         <ArrowLeftRight class="h-4 w-4" />
                     </button>
@@ -569,7 +567,7 @@ const normalizedLineageText = computed(() => {
                             type="button"
                             @click="clearPerson('b')"
                             class="cursor-pointer rounded-xl bg-white/80 p-1.5 text-slate-500 transition-colors hover:bg-white hover:text-slate-800 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white"
-                            title="Change Person B"
+                            :title="t('rel.change_person_b')"
                         >
                             <X class="h-4 w-4" />
                         </button>
@@ -599,13 +597,13 @@ const normalizedLineageText = computed(() => {
                             class="flex items-center justify-center gap-2 py-6 text-xs text-slate-500"
                         >
                             <Loader2 class="h-4 w-4 animate-spin" />
-                            <span>Searching...</span>
+                            <span>{{ t('rel.searching') }}</span>
                         </div>
                         <div
                             v-else-if="resultsB.length === 0"
                             class="py-6 text-center text-xs text-slate-500"
                         >
-                            No matching people found.
+                            {{ t('rel.no_matches') }}
                         </div>
                         <button
                             v-for="p in resultsB"

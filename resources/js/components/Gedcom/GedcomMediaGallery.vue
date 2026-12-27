@@ -132,7 +132,7 @@ onMounted(() => {
                         "
                     >
                         <FileCode class="h-3.5 w-3.5" />
-                        Documents (PDFs)
+                        {{ t('media.documents_pdfs') }}
                     </button>
                     <button
                         @click="activeCategory = 'audio'"
@@ -144,7 +144,7 @@ onMounted(() => {
                         "
                     >
                         <Music class="h-3.5 w-3.5" />
-                        Audio Clips
+                        {{ t('media.audio_clips') }}
                     </button>
                 </div>
 
@@ -157,7 +157,7 @@ onMounted(() => {
                         v-model="searchInput"
                         @input="onSearchInput"
                         type="text"
-                        placeholder="Search media titles..."
+                        :placeholder="t('media.search_placeholder')"
                         class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-4 pl-10 text-xs text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/50 focus:outline-hidden dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-white"
                     />
                 </div>
@@ -168,11 +168,15 @@ onMounted(() => {
         <div
             class="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400"
         >
-            <span
-                >Showing {{ mediaItems.length }} of {{ meta.total }} media
-                items</span
-            >
-            <span>Page {{ meta.page }} of {{ meta.last_page }}</span>
+            <span>{{
+                t('media.showing_count', {
+                    shown: mediaItems.length,
+                    total: meta.total,
+                })
+            }}</span>
+            <span>{{
+                t('common.page_of', { page: meta.page, last: meta.last_page })
+            }}</span>
         </div>
 
         <!-- Loading -->
@@ -196,10 +200,10 @@ onMounted(() => {
                 class="mx-auto mb-3 h-12 w-12 text-slate-300 dark:text-slate-600"
             />
             <h3 class="text-base font-semibold text-slate-900 dark:text-white">
-                No media items found
+                {{ t('media.no_results') }}
             </h3>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Try switching categories or clearing search keywords.
+                {{ t('media.no_results_desc') }}
             </p>
         </div>
 
@@ -232,7 +236,7 @@ onMounted(() => {
                         <FileCode class="mb-2 h-10 w-10" />
                         <span
                             class="rounded-sm bg-red-500/20 px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase"
-                            >PDF</span
+                            >{{ t('media.pdf_badge') }}</span
                         >
                     </div>
 
@@ -243,7 +247,7 @@ onMounted(() => {
                         <Volume2 class="mb-2 h-10 w-10" />
                         <span
                             class="rounded-sm bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase"
-                            >Audio</span
+                            >{{ t('common.audio') }}</span
                         >
                     </div>
 
@@ -294,7 +298,7 @@ onMounted(() => {
             <span
                 class="px-3 text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-                Page {{ meta.page }} of {{ meta.last_page }}
+                {{ t('common.page_of', { page: meta.page, last: meta.last_page }) }}
             </span>
             <button
                 @click="fetchMedia(meta.page + 1)"
@@ -344,7 +348,7 @@ onMounted(() => {
                     }}</span>
                     <audio controls class="w-full">
                         <source :src="activePreviewItem.url" type="audio/mp4" />
-                        Your browser does not support audio playback.
+                        {{ t('modal.audio_unsupported') }}
                     </audio>
                 </div>
 
@@ -357,7 +361,7 @@ onMounted(() => {
                     class="mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-2"
                 >
                     <span class="text-xs font-medium text-slate-400"
-                        >Tagged People:</span
+                        >{{ t('media.tagged_people') }}</span
                     >
                     <button
                         v-for="p in activePreviewItem.people"
@@ -389,7 +393,7 @@ onMounted(() => {
                         class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
                     >
                         <ExternalLink class="h-4 w-4" />
-                        Open Original File
+                        {{ t('media.open_original_file') }}
                     </a>
                 </div>
             </div>

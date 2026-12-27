@@ -359,7 +359,7 @@ onMounted(() => {
                     >
                         <ImageIcon class="h-3 w-3" />
                         {{ person.media_count }}
-                        {{ person.media_count === 1 ? 'media' : 'media' }}
+                        {{ t('common.media') }}
                     </span>
                 </div>
             </div>

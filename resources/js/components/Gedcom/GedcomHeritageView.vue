@@ -33,6 +33,9 @@ import {
 import GedcomHeritageAncestorNode from './GedcomHeritageAncestorNode.vue';
 import GedcomHeritageDescendantNode from './GedcomHeritageDescendantNode.vue';
 import GedcomHeritageNode from './GedcomHeritageNode.vue';
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
 
 const props = defineProps<{
     rootPersonId: string | null;
@@ -672,7 +675,7 @@ const exportToPdf = async (withPortraits?: boolean) => {
     }
 
     if (!treeContentRef.value) {
-        alert('Heritage tree is not available to export.');
+        alert(t('heritage.export_unavailable'));
 
         return;
     }
@@ -704,7 +707,7 @@ const exportToPdf = async (withPortraits?: boolean) => {
         const { jsPDF } = (window as any).jspdf;
 
         if (!htmlToImage || !jsPDF) {
-            throw new Error('PDF export libraries could not be initialized.');
+            throw new Error(t('heritage.export_lib_error'));
         }
 
         // Wait for Vue to update DOM with isPdfExporting=true (transform: none, no hover buttons, portrait visibility updated)
@@ -790,7 +793,11 @@ const exportToPdf = async (withPortraits?: boolean) => {
         pdf.save(`${personName}_heritage_chart_A3${suffix}.pdf`);
     } catch (err: any) {
         console.error('PDF export failed:', err);
-        alert('Failed to generate PDF: ' + (err?.message || 'Unknown error'));
+        alert(
+            t('heritage.export_failed', {
+                error: err?.message || t('common.unknown_error'),
+            }),
+        );
     } finally {
         isPdfExporting.value = false;
 
@@ -836,20 +843,20 @@ onUnmounted(() => {
                 <button
                     @click="isControlsCollapsed = false"
                     class="dark:hover:bg-slate-750 group inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-xs transition-all hover:bg-slate-200 sm:gap-2 sm:px-3 dark:bg-slate-800 dark:text-slate-200"
-                    title="Open Heritage Chart Settings"
+                    :title="t('heritage.open_settings')"
                 >
                     <SlidersHorizontal
                         class="h-3.5 w-3.5 text-indigo-600 transition-transform group-hover:scale-110 dark:text-indigo-400"
                     />
-                    <span>Heritage Chart</span>
+                    <span>{{ t('nav.heritage') }}</span>
                     <span
                         class="rounded-md bg-slate-200/80 px-1 text-[10px] font-medium text-slate-600 dark:bg-slate-700/60 dark:text-slate-400"
                     >
                         {{ Math.round(zoomLevel * 100) }}% ({{
                             ancestorLevels
-                        }}A / {{ descendantLevels }}D{{
+                        }}{{ t('heritage.ancestors_short') }} / {{ descendantLevels }}{{ t('heritage.descendants_short') }}{{
                             showSiblings && treeData?.siblings?.length
-                                ? ' + Siblings'
+                                ? ` ${t('heritage.plus_siblings')}`
                                 : ''
                         }})
                     </span>
@@ -861,7 +868,7 @@ onUnmounted(() => {
                 <button
                     @click="zoomIn"
                     class="dark:hover:bg-slate-750 cursor-pointer rounded-xl bg-slate-100 p-1.5 text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-                    title="Zoom In"
+                    :title="t('tree.zoom_in')"
                 >
                     <ZoomIn class="h-3.5 w-3.5" />
                 </button>
@@ -869,7 +876,7 @@ onUnmounted(() => {
                 <button
                     @click="zoomOut"
                     class="dark:hover:bg-slate-750 cursor-pointer rounded-xl bg-slate-100 p-1.5 text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-                    title="Zoom Out"
+                    :title="t('tree.zoom_out')"
                 >
                     <ZoomOut class="h-3.5 w-3.5" />
                 </button>
@@ -877,7 +884,11 @@ onUnmounted(() => {
                 <button
                     @click="toggleFullscreen"
                     class="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-indigo-600 active:scale-95 dark:bg-slate-800"
-                    :title="isFullscreen ? 'Exit Full Screen' : 'Full Screen'"
+                    :title="
+                        isFullscreen
+                            ? t('tree.exit_fullscreen')
+                            : t('tree.fullscreen')
+                    "
                 >
                     <Shrink v-if="isFullscreen" class="h-3.5 w-3.5" />
                     <Expand v-else class="h-3.5 w-3.5" />
@@ -895,8 +906,8 @@ onUnmounted(() => {
                         class="cursor-pointer rounded-l-xl bg-red-600/90 p-1.5 text-white transition-colors hover:bg-red-600 disabled:opacity-50"
                         :title="
                             includePdfPortraits
-                                ? 'Export High-Resolution A3 PDF Chart'
-                                : 'Export A3 PDF Chart (without portraits)'
+                                ? t('heritage.export_pdf_title')
+                                : t('heritage.export_pdf_no_portraits_title')
                         "
                     >
                         <Download
@@ -910,7 +921,7 @@ onUnmounted(() => {
                         @click.stop="showPdfExportMenu = !showPdfExportMenu"
                         :disabled="exportPdfLoading"
                         class="cursor-pointer rounded-r-xl border-l border-red-500/50 bg-red-700 px-1 py-1.5 text-white transition-colors hover:bg-red-800"
-                        title="A3 PDF Export Options (Portraits on/off)"
+                        :title="t('heritage.pdf_options_title')"
                     >
                         <ChevronDown
                             class="h-3 w-3 transition-transform"
@@ -932,7 +943,9 @@ onUnmounted(() => {
                     >
                         <Shrink v-if="isFullscreen" class="h-3.5 w-3.5" />
                         <Expand v-else class="h-3.5 w-3.5" />
-                        <span>{{ isFullscreen ? 'Exit' : 'Full Screen' }}</span>
+                        <span>{{
+                            isFullscreen ? t('tree.exit') : t('tree.fullscreen')
+                        }}</span>
                     </button>
 
                     <!-- PDF Export Split Button (Expanded) -->
@@ -947,8 +960,8 @@ onUnmounted(() => {
                             class="inline-flex cursor-pointer items-center gap-1.5 rounded-l-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-md transition-all hover:bg-red-700 active:scale-95 disabled:opacity-50"
                             :title="
                                 includePdfPortraits
-                                    ? 'Export High-Resolution A3 PDF Chart'
-                                    : 'Export A3 PDF Chart (without portraits)'
+                                    ? t('heritage.export_pdf_title')
+                                    : t('heritage.export_pdf_no_portraits_title')
                             "
                         >
                             <Download
@@ -960,14 +973,16 @@ onUnmounted(() => {
                                 class="h-3.5 w-3.5 animate-spin"
                             />
                             <span>{{
-                                exportPdfLoading ? 'Exporting...' : 'PDF (A3)'
+                                exportPdfLoading
+                                    ? t('heritage.exporting')
+                                    : t('heritage.pdf_a3')
                             }}</span>
                             <span
                                 v-if="!includePdfPortraits"
                                 class="py-0.2 rounded border border-amber-400/40 bg-black/30 px-1 text-[9px] font-bold text-amber-200"
-                                title="Portraits disabled for PDF"
+                                :title="t('heritage.portraits_disabled_pdf')"
                             >
-                                No Photos
+                                {{ t('heritage.no_photos') }}
                             </span>
                         </button>
                         <button
@@ -976,7 +991,7 @@ onUnmounted(() => {
                             :disabled="exportPdfLoading"
                             class="cursor-pointer rounded-r-xl border-l border-red-500/50 bg-red-700 px-1.5 py-1.5 text-xs text-white transition-colors hover:bg-red-800"
                             :class="showPdfExportMenu ? 'bg-red-800' : ''"
-                            title="A3 PDF Export Options (Portraits on/off)"
+                            :title="t('heritage.pdf_options_title')"
                         >
                             <ChevronDown
                                 class="h-3.5 w-3.5 transition-transform"
@@ -993,11 +1008,11 @@ onUnmounted(() => {
                             <div
                                 class="flex items-center justify-between px-2 py-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase dark:text-slate-500"
                             >
-                                <span>A3 PDF Export Options</span>
+                                <span>{{ t('heritage.pdf_options') }}</span>
                                 <span
                                     v-if="!includePdfPortraits"
                                     class="font-semibold text-amber-500 normal-case dark:text-amber-400"
-                                    >Portraits Off</span
+                                    >{{ t('heritage.portraits_off') }}</span
                                 >
                             </div>
 
@@ -1022,15 +1037,15 @@ onUnmounted(() => {
                                             v-else
                                             class="h-3.5 w-3.5 text-amber-500"
                                         />
-                                        <span>Include portraits</span>
+                                        <span>{{ t('heritage.include_portraits') }}</span>
                                     </div>
                                     <p
                                         class="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400"
                                     >
                                         {{
                                             includePdfPortraits
-                                                ? 'Export with portrait photos included'
-                                                : 'Disable portrait photos in PDF export (clean silhouette)'
+                                                ? t('heritage.include_portraits_on')
+                                                : t('heritage.include_portraits_off')
                                         }}
                                     </p>
                                 </div>
@@ -1042,14 +1057,17 @@ onUnmounted(() => {
                                 class="mt-1 flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
                             >
                                 <span
-                                    >{{ excludedPortraitIds.size }} individual
-                                    photo(s) disabled</span
+                                    >{{
+                                        t('heritage.excluded_count', {
+                                            count: excludedPortraitIds.size,
+                                        })
+                                    }}</span
                                 >
                                 <button
                                     @click="clearAllExcluded"
                                     class="cursor-pointer text-[10px] font-bold underline hover:text-amber-950 dark:hover:text-amber-100"
                                 >
-                                    Reset
+                                    {{ t('common.reset') }}
                                 </button>
                             </div>
 
@@ -1067,7 +1085,7 @@ onUnmounted(() => {
                                         class="h-3.5 w-3.5 shrink-0 text-emerald-500"
                                     />
                                     <span class="flex-1 truncate"
-                                        >Export A3 with portraits</span
+                                        >{{ t('heritage.export_with_portraits') }}</span
                                     >
                                 </button>
                                 <button
@@ -1076,7 +1094,7 @@ onUnmounted(() => {
                                 >
                                     <ImageOff class="h-3.5 w-3.5 shrink-0" />
                                     <span class="flex-1 truncate"
-                                        >Export A3 without portraits</span
+                                        >{{ t('heritage.export_without_portraits') }}</span
                                     >
                                 </button>
                             </div>
@@ -1090,21 +1108,21 @@ onUnmounted(() => {
                         <button
                             @click="zoomIn"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
-                            title="Zoom In"
+                            :title="t('tree.zoom_in')"
                         >
                             <ZoomIn class="h-3.5 w-3.5" />
                         </button>
                         <button
                             @click="zoomOut"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
-                            title="Zoom Out"
+                            :title="t('tree.zoom_out')"
                         >
                             <ZoomOut class="h-3.5 w-3.5" />
                         </button>
                         <button
                             @click="resetZoom"
                             class="cursor-pointer rounded-lg p-1.5 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
-                            title="Fit Screen"
+                            :title="t('tree.fit_screen')"
                         >
                             <Maximize2 class="h-3.5 w-3.5" />
                         </button>
@@ -1118,7 +1136,7 @@ onUnmounted(() => {
                     <button
                         @click="isControlsCollapsed = true"
                         class="cursor-pointer rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-white"
-                        title="Collapse"
+                        :title="t('tree.collapse')"
                     >
                         <ChevronLeft class="h-4 w-4" />
                     </button>
@@ -1133,7 +1151,7 @@ onUnmounted(() => {
                         class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
                         <ArrowUp class="h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                        <span class="hidden sm:inline">Ancestors:</span>
+                        <span class="hidden sm:inline">{{ t('tree.ancestors_label') }}</span>
                         <div
                             class="flex items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
                         >
@@ -1146,7 +1164,7 @@ onUnmounted(() => {
                                 "
                                 :disabled="ancestorLevels <= 0"
                                 class="cursor-pointer rounded-md p-1 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-700"
-                                title="Decrease Ancestor Generations"
+                                :title="t('heritage.dec_ancestors')"
                             >
                                 <Minus class="h-3 w-3" />
                             </button>
@@ -1154,18 +1172,16 @@ onUnmounted(() => {
                                 v-model.number="ancestorLevels"
                                 class="cursor-pointer border-none bg-transparent px-1.5 py-0.5 text-xs font-bold text-slate-800 focus:outline-hidden dark:text-slate-200"
                             >
-                                <option :value="0">0 (Hidden)</option>
-                                <option :value="1">1 Gen (Parents)</option>
-                                <option :value="2">
-                                    2 Gens (Grandparents)
-                                </option>
-                                <option :value="3">3 Gens (Great-GP)</option>
-                                <option :value="4">4 Gens (2nd Gt-GP)</option>
-                                <option :value="5">5 Gens (3rd Gt-GP)</option>
-                                <option :value="6">6 Gens (4th Gt-GP)</option>
-                                <option :value="7">7 Gens (5th Gt-GP)</option>
-                                <option :value="8">8 Gens (6th Gt-GP)</option>
-                                <option :value="10">10 Generations</option>
+                                <option :value="0">{{ t('heritage.opt_hidden') }}</option>
+                                <option :value="1">{{ t('heritage.opt_anc_1') }}</option>
+                                <option :value="2">{{ t('heritage.opt_anc_2') }}</option>
+                                <option :value="3">{{ t('heritage.opt_anc_3') }}</option>
+                                <option :value="4">{{ t('heritage.opt_anc_4') }}</option>
+                                <option :value="5">{{ t('heritage.opt_anc_5') }}</option>
+                                <option :value="6">{{ t('heritage.opt_anc_6') }}</option>
+                                <option :value="7">{{ t('heritage.opt_anc_7') }}</option>
+                                <option :value="8">{{ t('heritage.opt_anc_8') }}</option>
+                                <option :value="10">{{ t('heritage.opt_10_gens') }}</option>
                             </select>
                             <button
                                 @click="
@@ -1176,7 +1192,7 @@ onUnmounted(() => {
                                 "
                                 :disabled="ancestorLevels >= 10"
                                 class="cursor-pointer rounded-md p-1 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-700"
-                                title="Increase Ancestor Generations"
+                                :title="t('heritage.inc_ancestors')"
                             >
                                 <Plus class="h-3 w-3" />
                             </button>
@@ -1190,7 +1206,7 @@ onUnmounted(() => {
                         <ArrowDown
                             class="h-3.5 w-3.5 shrink-0 text-emerald-500"
                         />
-                        <span class="hidden sm:inline">Descendants:</span>
+                        <span class="hidden sm:inline">{{ t('tree.descendants_label') }}</span>
                         <div
                             class="flex items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
                         >
@@ -1203,7 +1219,7 @@ onUnmounted(() => {
                                 "
                                 :disabled="descendantLevels <= 0"
                                 class="cursor-pointer rounded-md p-1 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-700"
-                                title="Decrease Descendant Generations"
+                                :title="t('heritage.dec_descendants')"
                             >
                                 <Minus class="h-3 w-3" />
                             </button>
@@ -1211,18 +1227,16 @@ onUnmounted(() => {
                                 v-model.number="descendantLevels"
                                 class="cursor-pointer border-none bg-transparent px-1.5 py-0.5 text-xs font-bold text-slate-800 focus:outline-hidden dark:text-slate-200"
                             >
-                                <option :value="0">0 (Hidden)</option>
-                                <option :value="1">1 Gen (Children)</option>
-                                <option :value="2">
-                                    2 Gens (Grandchildren)
-                                </option>
-                                <option :value="3">3 Gens (Great-GC)</option>
-                                <option :value="4">4 Gens (2nd Gt-GC)</option>
-                                <option :value="5">5 Gens (3rd Gt-GC)</option>
-                                <option :value="6">6 Gens (4th Gt-GC)</option>
-                                <option :value="7">7 Gens (5th Gt-GC)</option>
-                                <option :value="8">8 Gens (6th Gt-GC)</option>
-                                <option :value="10">10 Generations</option>
+                                <option :value="0">{{ t('heritage.opt_hidden') }}</option>
+                                <option :value="1">{{ t('heritage.opt_desc_1') }}</option>
+                                <option :value="2">{{ t('heritage.opt_desc_2') }}</option>
+                                <option :value="3">{{ t('heritage.opt_desc_3') }}</option>
+                                <option :value="4">{{ t('heritage.opt_desc_4') }}</option>
+                                <option :value="5">{{ t('heritage.opt_desc_5') }}</option>
+                                <option :value="6">{{ t('heritage.opt_desc_6') }}</option>
+                                <option :value="7">{{ t('heritage.opt_desc_7') }}</option>
+                                <option :value="8">{{ t('heritage.opt_desc_8') }}</option>
+                                <option :value="10">{{ t('heritage.opt_10_gens') }}</option>
                             </select>
                             <button
                                 @click="
@@ -1233,7 +1247,7 @@ onUnmounted(() => {
                                 "
                                 :disabled="descendantLevels >= 10"
                                 class="cursor-pointer rounded-md p-1 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-700"
-                                title="Increase Descendant Generations"
+                                :title="t('heritage.inc_descendants')"
                             >
                                 <Plus class="h-3 w-3" />
                             </button>
@@ -1253,10 +1267,10 @@ onUnmounted(() => {
                                 ? 'border border-purple-300 bg-purple-100 text-purple-700 shadow-sm dark:border-purple-800/50 dark:bg-purple-950/80 dark:text-purple-300'
                                 : 'border border-slate-200 bg-slate-100 text-slate-500 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700',
                         ]"
-                        title="Toggle siblings and their descendants"
+                        :title="t('heritage.toggle_siblings')"
                     >
                         <Users class="h-3.5 w-3.5" />
-                        <span>Siblings</span>
+                        <span>{{ t('modal.siblings') }}</span>
                         <span
                             v-if="
                                 treeData?.siblings &&
@@ -1286,7 +1300,7 @@ onUnmounted(() => {
                             v-model="searchInput"
                             @input="handleSearch"
                             type="text"
-                            placeholder="Change focus person..."
+                            :placeholder="t('heritage.change_focus_placeholder')"
                             class="w-full rounded-xl border border-slate-300 bg-slate-100 py-1.5 pr-3 pl-8 text-xs font-medium text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                     </div>
@@ -1310,7 +1324,7 @@ onUnmounted(() => {
                             <span
                                 class="ml-2 shrink-0 text-[10px] text-slate-400"
                             >
-                                b.{{ p.birth_year || '?' }}
+                                {{ t('common.born_short') }}{{ p.birth_year || '?' }}
                             </span>
                         </button>
                     </div>
@@ -1349,7 +1363,7 @@ onUnmounted(() => {
                     <span
                         class="text-xs font-bold text-slate-800 dark:text-slate-200"
                     >
-                        Loading Generations...
+                        {{ t('heritage.loading_generations') }}
                     </span>
                 </div>
             </div>

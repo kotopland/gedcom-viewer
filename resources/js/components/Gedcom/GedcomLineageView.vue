@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { GitBranch, MapPin, Search, User } from '@lucide/vue';
 import { onMounted, ref, watch } from 'vue';
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
 
 const props = defineProps<{
     rootPersonId: string | null;
@@ -108,19 +111,17 @@ const selectFocusPerson = (person: any) => {
                             class="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/20 px-3 py-1 text-xs font-extrabold text-indigo-300"
                         >
                             <GitBranch class="h-3.5 w-3.5" />
-                            <span>Complete Ahnentafel Lineage Report</span>
+                            <span>{{ t('lineage.badge') }}</span>
                         </div>
                         <h2
                             class="text-2xl font-black tracking-tight text-white sm:text-3xl"
                         >
-                            Full Ancestral Lineage View
+                            {{ t('lineage.heading') }}
                         </h2>
                         <p
                             class="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm"
                         >
-                            Comprehensive, generation-by-generation tree listing
-                            all direct ancestors of the selected individual
-                            using standardized Ahnentafel numbering.
+                            {{ t('lineage.description') }}
                         </p>
                     </div>
 
@@ -134,7 +135,7 @@ const selectFocusPerson = (person: any) => {
                                 v-model="searchInput"
                                 @input="handleSearch"
                                 type="text"
-                                placeholder="Change focus individual..."
+                                :placeholder="t('lineage.change_focus_placeholder')"
                                 class="w-full rounded-2xl border border-white/20 bg-white/10 py-2.5 pr-4 pl-10 text-xs font-semibold text-white placeholder-slate-400 backdrop-blur-md focus:ring-2 focus:ring-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800/80"
                             />
                         </div>
@@ -158,7 +159,7 @@ const selectFocusPerson = (person: any) => {
                                 <span
                                     class="text-[10px] font-semibold text-slate-400"
                                 >
-                                    b.{{ p.birth_year || '?' }}
+                                    {{ t('common.born_short') }}{{ p.birth_year || '?' }}
                                 </span>
                             </button>
                         </div>
@@ -176,12 +177,12 @@ const selectFocusPerson = (person: any) => {
                         <div
                             class="text-[10px] font-bold text-indigo-300 uppercase"
                         >
-                            Total Ancestors Found
+                            {{ t('lineage.total_ancestors_found') }}
                         </div>
                         <div class="mt-0.5 text-xl font-black text-white">
                             {{ lineageData.total_ancestors_count }}
                             <span class="text-xs font-normal opacity-75"
-                                >ancestors</span
+                                >{{ t('lineage.ancestors_unit') }}</span
                             >
                         </div>
                     </div>
@@ -192,12 +193,12 @@ const selectFocusPerson = (person: any) => {
                         <div
                             class="text-[10px] font-bold text-indigo-300 uppercase"
                         >
-                            Max Depth Tracked
+                            {{ t('lineage.max_depth_tracked') }}
                         </div>
                         <div class="mt-0.5 text-xl font-black text-white">
                             {{ lineageData.max_generations_depth }}
                             <span class="text-xs font-normal opacity-75"
-                                >generations</span
+                                >{{ t('lineage.generations_unit') }}</span
                             >
                         </div>
                     </div>
@@ -209,7 +210,7 @@ const selectFocusPerson = (person: any) => {
                             <div
                                 class="text-[10px] font-bold text-indigo-300 uppercase"
                             >
-                                Focus Root
+                                {{ t('lineage.focus_root') }}
                             </div>
                             <div
                                 class="mt-0.5 max-w-[160px] truncate text-xs font-black text-white"
@@ -223,7 +224,7 @@ const selectFocusPerson = (person: any) => {
                             "
                             class="cursor-pointer rounded-xl bg-indigo-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-md transition-all hover:bg-indigo-500"
                         >
-                            Open Tree
+                            {{ t('lineage.open_tree') }}
                         </button>
                     </div>
                 </div>
@@ -240,7 +241,7 @@ const selectFocusPerson = (person: any) => {
             <p
                 class="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
-                Generating complete ancestral lineage report...
+                {{ t('lineage.generating') }}
             </p>
         </div>
 
@@ -257,7 +258,7 @@ const selectFocusPerson = (person: any) => {
                         <div
                             class="shrink-0 rounded-xl bg-indigo-600 px-3 py-1 text-xs font-extrabold text-white shadow-md"
                         >
-                            Gen {{ genGroup.generation }}
+                            {{ t('lineage.gen_badge', { n: genGroup.generation }) }}
                         </div>
                         <h3
                             class="text-sm font-black tracking-wider text-slate-900 uppercase dark:text-white"
@@ -287,7 +288,7 @@ const selectFocusPerson = (person: any) => {
                                 <span
                                     class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950 dark:text-indigo-300"
                                 >
-                                    Ahnentafel #{{ anc.ahnentafel_number }}
+                                    {{ t('lineage.ahnentafel_badge', { n: anc.ahnentafel_number }) }}
                                 </span>
                                 <span
                                     class="text-[10px] font-bold text-slate-400 uppercase"
@@ -327,7 +328,7 @@ const selectFocusPerson = (person: any) => {
                                             v-if="
                                                 anc.birth_year || anc.birth_date
                                             "
-                                            >b.{{
+                                            >{{ t('common.born_short') }}{{
                                                 anc.birth_year || anc.birth_date
                                             }}</span
                                         >
@@ -336,7 +337,7 @@ const selectFocusPerson = (person: any) => {
                                                 anc.death_year || anc.death_date
                                             "
                                         >
-                                            – d.{{
+                                            – {{ t('common.died_short') }}{{
                                                 anc.death_year || anc.death_date
                                             }}</span
                                         >

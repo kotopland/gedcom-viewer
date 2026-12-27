@@ -21,9 +21,8 @@ const { t } = useLocale();
 
 defineOptions({
     layout: {
-        title: 'Log in to your account',
-        description:
-            'Magic Link login for family members & Password login for Superusers.',
+        title: 'auth.login_layout_title',
+        description: 'auth.login_layout_desc',
     },
 });
 
@@ -91,7 +90,7 @@ const sendMagicLink = () => {
                 "
             >
                 <Key class="h-4 w-4" />
-                <span>Superuser Password</span>
+                <span>{{ t('auth.superuser_password_tab') }}</span>
             </button>
         </div>
 
@@ -102,7 +101,7 @@ const sendMagicLink = () => {
             class="animate-in space-y-4 duration-150 fade-in"
         >
             <div class="space-y-1.5">
-                <Label for="magic-email">Email address</Label>
+                <Label for="magic-email">{{ t('auth.email') }}</Label>
                 <Input
                     id="magic-email"
                     v-model="magicForm.email"
@@ -110,7 +109,7 @@ const sendMagicLink = () => {
                     required
                     autofocus
                     autocomplete="email"
-                    placeholder="email@example.com"
+                    :placeholder="t('auth.email_placeholder')"
                 />
                 <InputError :message="magicForm.errors.email" />
             </div>
@@ -124,15 +123,14 @@ const sendMagicLink = () => {
                         id="magic-remember"
                         v-model:checked="magicForm.remember"
                     />
-                    <span>Remember me</span>
+                    <span>{{ t('auth.remember_me') }}</span>
                 </Label>
             </div>
 
             <p
                 class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"
             >
-                Enter your email address and we'll send you a secure,
-                passwordless magic login link to access the family tree archive.
+                {{ t('auth.magic_link_desc') }}
             </p>
 
             <Button
@@ -142,7 +140,7 @@ const sendMagicLink = () => {
             >
                 <Spinner v-if="magicForm.processing" />
                 <Mail class="mr-2 h-4 w-4" />
-                Send Magic Link
+                {{ t('auth.send_magic_link_btn') }}
             </Button>
         </form>
 
@@ -158,7 +156,7 @@ const sendMagicLink = () => {
             >
                 <div class="grid gap-6">
                     <div class="grid gap-2">
-                        <Label for="email">Superuser Email</Label>
+                        <Label for="email">{{ t('auth.superuser_email') }}</Label>
                         <Input
                             id="email"
                             type="email"
@@ -167,21 +165,21 @@ const sendMagicLink = () => {
                             autofocus
                             :tabindex="1"
                             autocomplete="email"
-                            placeholder="admin@example.com"
+                            :placeholder="t('auth.admin_email_placeholder')"
                         />
                         <InputError :message="errors.email" />
                     </div>
 
                     <div class="grid gap-2">
                         <div class="flex items-center justify-between">
-                            <Label for="password">Password</Label>
+                            <Label for="password">{{ t('auth.password') }}</Label>
                             <TextLink
                                 v-if="canResetPassword"
                                 :href="request()"
                                 class="text-sm"
                                 :tabindex="5"
                             >
-                                Forgot password?
+                                {{ t('auth.forgot_password') }}
                             </TextLink>
                         </div>
                         <PasswordInput
@@ -190,7 +188,7 @@ const sendMagicLink = () => {
                             required
                             :tabindex="2"
                             autocomplete="current-password"
-                            placeholder="Password"
+                            :placeholder="t('auth.password')"
                         />
                         <InputError :message="errors.password" />
                     </div>
@@ -205,7 +203,7 @@ const sendMagicLink = () => {
                                 name="remember"
                                 :tabindex="3"
                             />
-                            <span>Remember me</span>
+                            <span>{{ t('auth.remember_me') }}</span>
                         </Label>
                     </div>
 
@@ -217,7 +215,7 @@ const sendMagicLink = () => {
                     >
                         <Spinner v-if="processing" />
                         <ShieldCheck class="mr-2 h-4 w-4" />
-                        Log in as Superuser
+                        {{ t('auth.sign_in_as_superuser') }}
                     </Button>
                 </div>
             </Form>
@@ -226,8 +224,10 @@ const sendMagicLink = () => {
         <div
             class="border-t border-slate-200 pt-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400"
         >
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+            {{ t('auth.no_account') }}
+            <TextLink :href="register()" :tabindex="5">{{
+                t('auth.sign_up')
+            }}</TextLink>
         </div>
     </div>
 </template>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { FileText, Printer, Search } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
+import { useLocale } from '@/composables/useLocale';
+
+const { locale, t } = useLocale();
 
 const props = defineProps<{
     rootPersonId: string | null;
@@ -123,11 +126,14 @@ const mainPerson = computed(() => {
 });
 
 const formattedCurrentDate = computed(() => {
-    return new Date().toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
+    return new Date().toLocaleDateString(
+        locale.value === 'nb' ? 'nb-NO' : 'en-US',
+        {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        },
+    );
 });
 
 const ancestorGenerations = computed(() => {
@@ -139,11 +145,11 @@ const ancestorGenerations = computed(() => {
 
     const romanNumerals = ['II', 'III', 'IV', 'V', 'VI'];
     const genTitles = [
-        'Parents',
-        'Grandparents',
-        'Great-Grandparents',
-        '2nd Great-Grandparents',
-        '3rd Great-Grandparents',
+        t('text.gen_parents'),
+        t('text.gen_grandparents'),
+        t('text.gen_great_grandparents'),
+        t('text.gen_2nd_great'),
+        t('text.gen_3rd_great'),
     ];
 
     let currentLevelPeople = treeData.value.ancestors.parents;
@@ -156,7 +162,10 @@ const ancestorGenerations = computed(() => {
     ) {
         result.push({
             gen: level + 1,
-            title: `Generation ${romanNumerals[level - 1] || level + 1}: ${genTitles[level - 1] || 'Ancestors'}`,
+            title: t('text.gen_title', {
+                roman: romanNumerals[level - 1] || level + 1,
+                title: genTitles[level - 1] || t('text.gen_ancestors'),
+            }),
             people: currentLevelPeople,
         });
 
@@ -192,13 +201,12 @@ const ancestorGenerations = computed(() => {
                         <FileText
                             class="h-5 w-5 text-indigo-600 dark:text-indigo-400"
                         />
-                        Printable Genealogy Report & Outline
+                        {{ t('text.heading') }}
                     </h2>
                     <p
                         class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
                     >
-                        High-readability formatted text report ready for paper
-                        printing & export
+                        {{ t('text.subtitle') }}
                     </p>
                 </div>
 
@@ -208,7 +216,7 @@ const ancestorGenerations = computed(() => {
                         class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-500 active:scale-95"
                     >
                         <Printer class="h-4 w-4" />
-                        Print / Save as PDF
+                        {{ t('text.print_pdf') }}
                     </button>
                 </div>
             </div>
@@ -222,14 +230,14 @@ const ancestorGenerations = computed(() => {
                     <label
                         class="mb-1 block text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                     >
-                        Report Focus Individual:
+                        {{ t('text.focus_label') }}
                     </label>
                     <div class="relative">
                         <input
                             type="text"
                             v-model="searchInput"
                             @input="onSearchInput"
-                            placeholder="Search person..."
+                            :placeholder="t('text.search_placeholder')"
                             class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 pl-8 text-xs text-slate-900 transition-colors focus:border-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                         <Search
@@ -266,21 +274,21 @@ const ancestorGenerations = computed(() => {
                     <label
                         class="mb-1 block text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                     >
-                        Generation Depth:
+                        {{ t('text.depth_label') }}
                     </label>
                     <select
                         v-model.number="generationDepth"
                         class="w-full cursor-pointer rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors focus:border-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                     >
                         <option :value="1">
-                            1 Generation (Focus Person & Parents)
+                            {{ t('text.depth_1') }}
                         </option>
-                        <option :value="2">2 Generations (Grandparents)</option>
+                        <option :value="2">{{ t('text.depth_2') }}</option>
                         <option :value="3">
-                            3 Generations (Great-Grandparents)
+                            {{ t('text.depth_3') }}
                         </option>
-                        <option :value="4">4 Generations</option>
-                        <option :value="5">5 Generations</option>
+                        <option :value="4">{{ t('text.depth_4') }}</option>
+                        <option :value="5">{{ t('text.depth_5') }}</option>
                     </select>
                 </div>
 
@@ -289,7 +297,7 @@ const ancestorGenerations = computed(() => {
                     <label
                         class="mb-1 block text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                     >
-                        Report Sections:
+                        {{ t('text.sections_label') }}
                     </label>
                     <div class="flex items-center gap-3 pt-1 text-xs">
                         <label
@@ -300,7 +308,7 @@ const ancestorGenerations = computed(() => {
                                 v-model="includeEvents"
                                 class="rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500"
                             />
-                            Events
+                            {{ t('text.section_events') }}
                         </label>
                         <label
                             class="inline-flex cursor-pointer items-center gap-1.5 text-slate-700 dark:text-slate-300"
@@ -310,7 +318,7 @@ const ancestorGenerations = computed(() => {
                                 v-model="includeNotes"
                                 class="rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500"
                             />
-                            Notes
+                            {{ t('text.section_notes') }}
                         </label>
                     </div>
                 </div>
@@ -326,7 +334,7 @@ const ancestorGenerations = computed(() => {
                 class="mx-auto h-8 w-8 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent"
             ></div>
             <p class="mt-3 text-xs font-semibold">
-                Generating printable genealogy report...
+                {{ t('text.generating') }}
             </p>
         </div>
 
@@ -343,12 +351,12 @@ const ancestorGenerations = computed(() => {
                     <h1
                         class="font-sans text-2xl font-black tracking-tight text-slate-900 sm:text-3xl"
                     >
-                        GENEALOGICAL FAMILY REPORT
+                        {{ t('text.doc_title') }}
                     </h1>
                     <p
                         class="mt-1 font-sans text-sm font-medium text-indigo-800"
                     >
-                        Family Archive Record —
+                        {{ t('text.doc_subtitle') }}
                         <span class="font-bold text-slate-900">{{
                             mainPerson.name
                         }}</span>
@@ -356,12 +364,12 @@ const ancestorGenerations = computed(() => {
                 </div>
                 <div class="text-right font-sans text-xs text-slate-500">
                     <div>
-                        Generated:
+                        {{ t('text.generated') }}
                         <span class="font-bold text-slate-800">{{
                             formattedCurrentDate
                         }}</span>
                     </div>
-                    <div>Source: GEDCOM Family Archive</div>
+                    <div>{{ t('text.source') }}</div>
                 </div>
             </div>
 
@@ -370,9 +378,9 @@ const ancestorGenerations = computed(() => {
                 <h2
                     class="flex items-center justify-between border-b border-slate-300 pb-1 font-sans text-base font-bold tracking-wider text-slate-900 uppercase"
                 >
-                    <span>GENERATION I — PRIMARY INDIVIDUAL</span>
+                    <span>{{ t('text.gen1_heading') }}</span>
                     <span class="text-xs font-normal text-slate-500"
-                        >ID: {{ mainPerson.id }}</span
+                        >{{ t('text.id_label') }} {{ mainPerson.id }}</span
                     >
                 </h2>
 
@@ -382,7 +390,7 @@ const ancestorGenerations = computed(() => {
                     <div class="space-y-1.5">
                         <div>
                             <span class="font-bold text-slate-700"
-                                >Full Name:</span
+                                >{{ t('text.full_name') }}</span
                             >
                             <span class="font-semibold text-slate-900">{{
                                 mainPerson.name
@@ -390,30 +398,30 @@ const ancestorGenerations = computed(() => {
                         </div>
                         <div>
                             <span class="font-bold text-slate-700"
-                                >Gender:</span
+                                >{{ t('text.gender') }}</span
                             >
                             <span>{{
                                 mainPerson.sex === 'M'
-                                    ? 'Male (♂)'
+                                    ? t('text.male_symbol')
                                     : mainPerson.sex === 'F'
-                                      ? 'Female (♀)'
-                                      : 'Unknown'
+                                      ? t('text.female_symbol')
+                                      : t('common.unknown')
                             }}</span>
                         </div>
                         <div>
-                            <span class="font-bold text-slate-700">Birth:</span>
+                            <span class="font-bold text-slate-700">{{ t('text.birth') }}</span>
                             <span
-                                >{{ mainPerson.birth_date || 'Unknown' }}
+                                >{{ mainPerson.birth_date || t('common.unknown') }}
                                 <template v-if="mainPerson.birth_place"
                                     >({{ mainPerson.birth_place }})</template
                                 ></span
                             >
                         </div>
                         <div>
-                            <span class="font-bold text-slate-700">Death:</span>
+                            <span class="font-bold text-slate-700">{{ t('text.death') }}</span>
                             <span
                                 >{{
-                                    mainPerson.death_date || 'Living / Present'
+                                    mainPerson.death_date || t('text.living_present')
                                 }}
                                 <template v-if="mainPerson.death_place"
                                     >({{ mainPerson.death_place }})</template
@@ -428,7 +436,7 @@ const ancestorGenerations = computed(() => {
                             "
                         >
                             <span class="font-bold text-slate-700"
-                                >Spouse(s):</span
+                                >{{ t('text.spouses') }}</span
                             >
                             <ul
                                 class="mt-0.5 list-inside list-disc font-medium"
@@ -451,7 +459,7 @@ const ancestorGenerations = computed(() => {
                             "
                         >
                             <span class="font-bold text-slate-700"
-                                >Parents:</span
+                                >{{ t('text.parents') }}</span
                             >
                             <ul
                                 class="mt-0.5 list-inside list-disc font-medium"
@@ -482,7 +490,7 @@ const ancestorGenerations = computed(() => {
                 <h2
                     class="border-b border-slate-300 pb-1 font-sans text-base font-bold tracking-wider text-slate-900 uppercase"
                 >
-                    LIFE EVENTS & CHRONOLOGY
+                    {{ t('text.events_heading') }}
                 </h2>
 
                 <div class="overflow-x-auto">
@@ -496,22 +504,22 @@ const ancestorGenerations = computed(() => {
                                 <th
                                     class="border border-slate-200 p-2 print:border-slate-400"
                                 >
-                                    Date / Year
+                                    {{ t('text.col_date') }}
                                 </th>
                                 <th
                                     class="border border-slate-200 p-2 print:border-slate-400"
                                 >
-                                    Event Type
+                                    {{ t('text.col_event_type') }}
                                 </th>
                                 <th
                                     class="border border-slate-200 p-2 print:border-slate-400"
                                 >
-                                    Location
+                                    {{ t('text.col_location') }}
                                 </th>
                                 <th
                                     class="border border-slate-200 p-2 print:border-slate-400"
                                 >
-                                    Details / Notes
+                                    {{ t('text.col_details') }}
                                 </th>
                             </tr>
                         </thead>
@@ -555,7 +563,7 @@ const ancestorGenerations = computed(() => {
                 <h2
                     class="border-b border-slate-300 pb-1 font-sans text-base font-bold tracking-wider text-slate-900 uppercase"
                 >
-                    ANCESTRY LINEAGE OUTLINE
+                    {{ t('text.ancestry_heading') }}
                 </h2>
 
                 <div class="space-y-6">
@@ -584,29 +592,29 @@ const ancestorGenerations = computed(() => {
                                     <span>{{ anc.name }}</span>
                                     <span
                                         class="text-[10px] font-normal text-slate-500"
-                                        >ID: {{ anc.id }}</span
+                                        >{{ t('text.id_label') }} {{ anc.id }}</span
                                     >
                                 </div>
                                 <div class="text-slate-700">
-                                    <span class="font-semibold">Birth:</span>
+                                    <span class="font-semibold">{{ t('text.birth') }}</span>
                                     {{
                                         anc.birth_date ||
                                         anc.birth_year ||
-                                        'Unknown'
+                                        t('common.unknown')
                                     }}
                                     <template v-if="anc.birth_place"
-                                        >in {{ anc.birth_place }}</template
+                                        >{{ t('text.in_place', { place: anc.birth_place }) }}</template
                                     >
                                 </div>
                                 <div class="text-slate-700">
-                                    <span class="font-semibold">Death:</span>
+                                    <span class="font-semibold">{{ t('text.death') }}</span>
                                     {{
                                         anc.death_date ||
                                         anc.death_year ||
-                                        'Present'
+                                        t('common.present')
                                     }}
                                     <template v-if="anc.death_place"
-                                        >in {{ anc.death_place }}</template
+                                        >{{ t('text.in_place', { place: anc.death_place }) }}</template
                                     >
                                 </div>
                             </div>
@@ -623,7 +631,7 @@ const ancestorGenerations = computed(() => {
                 <h2
                     class="border-b border-slate-300 pb-1 font-sans text-base font-bold tracking-wider text-slate-900 uppercase"
                 >
-                    CHILDREN & IMMEDIATE DESCENDANTS
+                    {{ t('text.children_heading') }}
                 </h2>
 
                 <div
@@ -638,16 +646,16 @@ const ancestorGenerations = computed(() => {
                             {{ child.name }}
                         </div>
                         <div class="text-slate-700">
-                            <span class="font-semibold">Born:</span>
+                            <span class="font-semibold">{{ t('text.born_label') }}</span>
                             {{ child.birth_year || '?' }} –
-                            <span class="font-semibold">Died:</span>
-                            {{ child.death_year || 'Present' }}
+                            <span class="font-semibold">{{ t('text.died_label') }}</span>
+                            {{ child.death_year || t('common.present') }}
                         </div>
                         <div
                             v-if="child.birth_place"
                             class="text-[11px] text-slate-500"
                         >
-                            Place: {{ child.birth_place }}
+                            {{ t('text.place_label') }} {{ child.birth_place }}
                         </div>
                     </div>
                 </div>
@@ -664,7 +672,7 @@ const ancestorGenerations = computed(() => {
                 <h2
                     class="border-b border-slate-300 pb-1 font-sans text-base font-bold tracking-wider text-slate-900 uppercase"
                 >
-                    BIOGRAPHICAL NOTES & REMARKS
+                    {{ t('text.notes_heading') }}
                 </h2>
 
                 <div
@@ -678,8 +686,12 @@ const ancestorGenerations = computed(() => {
             <div
                 class="border-t border-slate-300 pt-4 text-center font-sans text-[11px] text-slate-500"
             >
-                End of Genealogical Report for {{ mainPerson.name }} — Topland
-                Family Tree Archive
+                {{
+                    t('text.footer_end', {
+                        name: mainPerson.name,
+                        archive: t('app.title'),
+                    })
+                }}
             </div>
         </div>
     </div>

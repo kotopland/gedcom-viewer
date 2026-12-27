@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { User, RefreshCcw, Image, ImageOff } from '@lucide/vue';
 import { computed, inject } from 'vue';
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
 
 const portraitState = inject<any>('heritagePortraitState', null);
 
@@ -162,7 +165,7 @@ const placeTextClass = computed(() => {
             v-if="!portraitState?.isExportingPdf?.()"
             @click.stop="emit('change-root', person.id)"
             class="absolute top-1 right-2 z-20 cursor-pointer rounded-full border border-slate-700 bg-slate-900/90 p-1.5 text-white opacity-0 shadow-lg transition-all group-hover:opacity-100 hover:scale-110 hover:bg-indigo-600"
-            title="Focus tree on this person"
+            :title="t('tree.center_on_person')"
         >
             <RefreshCcw class="h-3.5 w-3.5" />
         </button>
@@ -183,8 +186,8 @@ const placeTextClass = computed(() => {
             ]"
             :title="
                 portraitState.isPortraitExcluded(person.id)
-                    ? 'Enable portrait picture for PDF export'
-                    : 'Disable portrait picture for PDF export'
+                    ? t('heritage.enable_portrait_pdf')
+                    : t('heritage.disable_portrait_pdf')
             "
         >
             <ImageOff
@@ -206,7 +209,7 @@ const placeTextClass = computed(() => {
                     width: `${portraitDiameter}px`,
                     height: `${portraitDiameter}px`,
                 }"
-                title="View person details"
+                :title="t('heritage.view_person_details')"
             >
                 <img
                     v-if="person.primary_media && !isPortraitHidden"
@@ -240,10 +243,10 @@ const placeTextClass = computed(() => {
                     >
                         {{
                             person.sex === 'M'
-                                ? 'Male'
+                                ? t('common.male')
                                 : person.sex === 'F'
-                                  ? 'Female'
-                                  : 'Individual'
+                                  ? t('common.female')
+                                  : t('common.individual')
                         }}
                     </span>
                 </div>
@@ -307,7 +310,7 @@ const placeTextClass = computed(() => {
                 <span
                     class="shrink-0 text-left font-semibold text-slate-700 dark:text-slate-300"
                     :class="labelTextClass"
-                    >Birth</span
+                    >{{ t('modal.birth') }}</span
                 >
                 <div class="min-w-0 flex-1 text-right">
                     <div
@@ -343,9 +346,13 @@ const placeTextClass = computed(() => {
                     :class="labelTextClass"
                 >
                     {{
-                        person.marriage_type ||
-                        person.relationship_type ||
-                        'Marriage'
+                        person.marriage_type === 'Civil Partnership' ||
+                        person.relationship_type === 'Civil Partnership'
+                            ? t('heritage.civil_partnership')
+                            : person.marriage_type &&
+                                person.marriage_type !== 'Marriage'
+                              ? person.marriage_type
+                              : t('heritage.marriage')
                     }}
                 </span>
                 <div class="min-w-0 flex-1 text-right">
@@ -370,7 +377,7 @@ const placeTextClass = computed(() => {
                 <span
                     class="shrink-0 text-left font-semibold text-slate-700 dark:text-slate-300"
                     :class="labelTextClass"
-                    >Occupation</span
+                    >{{ t('modal.occupation') }}</span
                 >
                 <div class="min-w-0 flex-1 text-right">
                     <div
@@ -395,7 +402,7 @@ const placeTextClass = computed(() => {
                 <span
                     class="shrink-0 text-left font-semibold text-slate-700 dark:text-slate-300"
                     :class="labelTextClass"
-                    >Death</span
+                    >{{ t('modal.death') }}</span
                 >
                 <div class="min-w-0 flex-1 text-right">
                     <div

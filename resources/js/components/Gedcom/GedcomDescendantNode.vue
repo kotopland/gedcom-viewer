@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { User, RefreshCcw, Heart, ChevronDown } from '@lucide/vue';
+import { useLocale } from '@/composables/useLocale';
+
+const { t } = useLocale();
 
 defineProps<{
     person: any;
@@ -35,7 +38,7 @@ const emit = defineEmits<{
                 <button
                     @click.stop="emit('change-root', person.id)"
                     class="absolute -top-1.5 -right-1.5 z-10 cursor-pointer rounded-full bg-emerald-600 p-1 text-white opacity-100 shadow-md transition-opacity hover:bg-emerald-500 sm:opacity-0 sm:group-hover:opacity-100"
-                    title="Center tree on this person"
+                    :title="t('tree.center_on_person')"
                 >
                     <RefreshCcw class="h-3.5 w-3.5" />
                 </button>
@@ -87,7 +90,7 @@ const emit = defineEmits<{
                                 v-if="person.birth_date || person.birth_year"
                                 class="truncate"
                             >
-                                <span class="font-bold opacity-75">b.</span>
+                                <span class="font-bold opacity-75">{{ t('common.born_short') }}</span>
                                 {{ person.birth_date || person.birth_year }}
                             </div>
                             <div
@@ -101,8 +104,8 @@ const emit = defineEmits<{
                                         'Civil Partnership' ||
                                     person.relationship_type ===
                                         'Civil Partnership'
-                                        ? 'cp.'
-                                        : 'm.'
+                                        ? t('common.civil_partnership_short')
+                                        : t('common.married_short')
                                 }}</span>
                                 {{
                                     person.marriage_date || person.marriage_year
@@ -112,7 +115,7 @@ const emit = defineEmits<{
                                 v-if="person.death_date || person.death_year"
                                 class="truncate"
                             >
-                                <span class="font-bold opacity-75">d.</span>
+                                <span class="font-bold opacity-75">{{ t('common.died_short') }}</span>
                                 {{ person.death_date || person.death_year }}
                             </div>
                         </div>
@@ -139,7 +142,7 @@ const emit = defineEmits<{
                         <button
                             @click.stop="emit('change-root', spouse.id)"
                             class="absolute -top-1.5 -right-1.5 rounded-full bg-rose-600 p-0.5 text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100 hover:bg-rose-500"
-                            title="Center tree on this spouse"
+                            :title="t('tree.center_on_spouse')"
                         >
                             <RefreshCcw class="h-3 w-3" />
                         </button>
@@ -176,7 +179,7 @@ const emit = defineEmits<{
                                         class="truncate"
                                     >
                                         <span class="font-bold opacity-75"
-                                            >b.</span
+                                            >{{ t('common.born_short') }}</span
                                         >
                                         {{
                                             spouse.birth_date ||
@@ -195,8 +198,8 @@ const emit = defineEmits<{
                                                 'Civil Partnership' ||
                                             spouse.relationship_type ===
                                                 'Civil Partnership'
-                                                ? 'cp.'
-                                                : 'm.'
+                                                ? t('common.civil_partnership_short')
+                                                : t('common.married_short')
                                         }}</span>
                                         {{
                                             spouse.marriage_date ||
@@ -211,7 +214,7 @@ const emit = defineEmits<{
                                         class="truncate"
                                     >
                                         <span class="font-bold opacity-75"
-                                            >d.</span
+                                            >{{ t('common.died_short') }}</span
                                         >
                                         {{
                                             spouse.death_date ||
@@ -246,12 +249,12 @@ const emit = defineEmits<{
             v-else
             @click.stop="emit('change-root', person.id)"
             class="group mt-1 flex cursor-pointer items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700 shadow-sm transition-all hover:scale-105 hover:bg-emerald-100 dark:border-emerald-700/70 dark:bg-emerald-950/90 dark:text-emerald-300 dark:hover:bg-emerald-900"
-            title="Set as Tree Focus to load descendants below this person"
+            :title="t('tree.set_focus_descendants')"
         >
             <ChevronDown
                 class="h-3 w-3 text-emerald-600 transition-transform group-hover:translate-y-0.5 dark:text-emerald-400"
             />
-            <span>Load More</span>
+            <span>{{ t('tree.load_more') }}</span>
         </button>
     </div>
 </template>

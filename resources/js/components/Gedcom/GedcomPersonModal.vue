@@ -87,8 +87,7 @@ const submitContribution = async () => {
     }
 
     if (!contributionNote.value.trim() && !selectedFile.value) {
-        contributionError.value =
-            'Please write a note or select a file to upload.';
+        contributionError.value = t('modal.contribution_empty_error');
 
         return;
     }
@@ -139,12 +138,11 @@ const submitContribution = async () => {
             }
         } else {
             contributionError.value =
-                data.error || data.message || 'Failed to send contribution.';
+                data.error || data.message || t('modal.contribution_failed');
         }
     } catch (e: any) {
         console.error('Failed to submit contribution:', e);
-        contributionError.value =
-            'An unexpected error occurred while sending your contribution.';
+        contributionError.value = t('modal.contribution_unexpected');
     } finally {
         submittingContribution.value = false;
     }
@@ -208,7 +206,7 @@ const getGenderColor = (sex: string) => {
 
 const displayName = computed(() => {
     if (!personData.value?.person) {
-        return 'Loading...';
+        return t('common.loading');
     }
 
     const p = personData.value.person;
@@ -245,7 +243,7 @@ const displayName = computed(() => {
         return `${p.name} (${firstSpouse.surname})`;
     }
 
-    return p.name || 'Unknown';
+    return p.name || t('common.unknown');
 });
 
 const getEventBadgeStyle = (tag: string, title?: string) => {
@@ -458,9 +456,19 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                             <span class="text-slate-400">
                                 {{
                                     personData.relations.spouses.length > 1
-                                        ? 'Spouses:'
+                                        ? t('modal.spouses')
                                         : personData.relations.spouses[0]
-                                              .relationship_type || 'Spouse:'
+                                              .relationship_type ===
+                                            'Civil Partnership'
+                                          ? `${t('heritage.civil_partnership')}:`
+                                          : personData.relations.spouses[0]
+                                                .relationship_type &&
+                                              personData.relations.spouses[0]
+                                                  .relationship_type !==
+                                                  'Marriage'
+                                            ? personData.relations.spouses[0]
+                                                  .relationship_type
+                                            : t('modal.spouse')
                                 }}
                             </span>
                             <span class="flex items-center gap-1.5 truncate">
@@ -481,7 +489,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                             "
                                             class="text-[11px] font-normal text-slate-300"
                                         >
-                                            (m.
+                                            ({{ t('common.married_short') }}
                                             {{
                                                 sp.marriage_year ||
                                                 sp.marriage_date
@@ -530,7 +538,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                             <button
                                 @click="printProfile"
                                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-slate-600 sm:px-3"
-                                title="Print this individual profile"
+                                :title="t('modal.print_profile')"
                             >
                                 <Printer class="h-3.5 w-3.5" />
                                 {{ t('tree.print') }}
@@ -623,9 +631,13 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                                 >
                                     <Calendar class="h-4 w-4 text-indigo-500" />
-                                    Life Events & Timeline ({{
-                                        personData.person.events?.length || 0
-                                    }})
+                                    {{
+                                        t('modal.life_events_heading', {
+                                            count:
+                                                personData.person.events
+                                                    ?.length || 0,
+                                        })
+                                    }}
                                 </h3>
                             </div>
 
@@ -693,8 +705,8 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                                     ev.title
                                                         .toLowerCase()
                                                         .includes('partner'))
-                                                    ? 'Partner:'
-                                                    : 'Spouse:'
+                                                    ? t('modal.partner')
+                                                    : t('modal.spouse')
                                             }}
                                         </span>
                                         <button
@@ -729,12 +741,16 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                         v-if="ev.age || ev.cause"
                                         class="mt-0.5 flex flex-wrap gap-2 text-[11px] text-slate-500 dark:text-slate-400"
                                     >
-                                        <span v-if="ev.age"
-                                            >Age: {{ ev.age }}</span
-                                        >
-                                        <span v-if="ev.cause"
-                                            >Cause: {{ ev.cause }}</span
-                                        >
+                                        <span v-if="ev.age">{{
+                                            t('modal.age_label', {
+                                                age: ev.age,
+                                            })
+                                        }}</span>
+                                        <span v-if="ev.cause">{{
+                                            t('modal.cause_label', {
+                                                cause: ev.cause,
+                                            })
+                                        }}</span>
                                     </div>
 
                                     <!-- Note -->
@@ -751,7 +767,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 v-else
                                 class="py-4 text-xs text-slate-400 italic"
                             >
-                                No life events recorded.
+                                {{ t('modal.no_life_events') }}
                             </div>
                         </div>
 
@@ -767,7 +783,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 class="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-600 uppercase dark:text-amber-400"
                             >
                                 <FileText class="h-4 w-4" />
-                                Historic Notes & Records
+                                {{ t('modal.historic_notes_heading') }}
                             </h3>
                             <div class="space-y-3">
                                 <p
@@ -792,7 +808,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 class="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                             >
                                 <Users class="h-3.5 w-3.5 text-indigo-500" />
-                                Parents
+                                {{ t('modal.parents') }}
                             </h4>
                             <div
                                 v-if="personData.relations.parents.length > 0"
@@ -838,7 +854,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 </div>
                             </div>
                             <div v-else class="text-xs text-slate-400 italic">
-                                No parents recorded
+                                {{ t('modal.no_parents') }}
                             </div>
                         </div>
 
@@ -850,7 +866,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 class="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                             >
                                 <Heart class="h-3.5 w-3.5 text-pink-500" />
-                                Spouses / Partners
+                                {{ t('modal.spouses_partners') }}
                             </h4>
                             <div
                                 v-if="personData.relations.spouses.length > 0"
@@ -896,7 +912,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 </div>
                             </div>
                             <div v-else class="text-xs text-slate-400 italic">
-                                No spouse recorded
+                                {{ t('modal.no_spouse') }}
                             </div>
                         </div>
 
@@ -908,9 +924,13 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 class="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                             >
                                 <Users class="h-3.5 w-3.5 text-emerald-500" />
-                                Children ({{
-                                    personData.relations.children.length
-                                }})
+                                {{
+                                    t('modal.children_count', {
+                                        count:
+                                            personData.relations.children
+                                                .length,
+                                    })
+                                }}
                             </h4>
                             <div
                                 v-if="personData.relations.children.length > 0"
@@ -956,7 +976,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 </div>
                             </div>
                             <div v-else class="text-xs text-slate-400 italic">
-                                No children recorded
+                                {{ t('modal.no_children') }}
                             </div>
                         </div>
 
@@ -969,9 +989,13 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 class="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
                             >
                                 <Users class="h-3.5 w-3.5 text-blue-500" />
-                                Siblings ({{
-                                    personData.relations.siblings.length
-                                }})
+                                {{
+                                    t('modal.siblings_count', {
+                                        count:
+                                            personData.relations.siblings
+                                                .length,
+                                    })
+                                }}
                             </h4>
                             <div
                                 class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
@@ -1081,13 +1105,13 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     class="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-md bg-indigo-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
                                 >
                                     <Sparkles class="h-2.5 w-2.5" />
-                                    Portrait
+                                    {{ t('modal.portrait') }}
                                 </div>
                                 <div
                                     v-else-if="m.crop"
                                     class="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-md bg-emerald-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
                                 >
-                                    Tagged Face
+                                    {{ t('modal.tagged_face') }}
                                 </div>
 
                                 <div
@@ -1109,7 +1133,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 class="mx-auto mb-2 h-10 w-10 text-slate-400 opacity-50"
                             />
                             <p class="text-sm">
-                                No media files attached to this person
+                                {{ t('modal.no_media') }}
                             </p>
                         </div>
                     </div>
@@ -1129,15 +1153,18 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     <h3
                                         class="text-sm font-bold text-slate-900 dark:text-white"
                                     >
-                                        Send Note or Upload Media
+                                        {{ t('modal.contribute_title') }}
                                     </h3>
                                     <p
                                         class="text-xs text-slate-500 dark:text-slate-400"
                                     >
-                                        Submit corrections, stories, or photos
-                                        for {{ personData?.person?.name }}. This
-                                        is stored and emailed to the
-                                        administrator.
+                                        {{
+                                            t('modal.contribute_desc', {
+                                                name:
+                                                    personData?.person?.name ||
+                                                    '',
+                                            })
+                                        }}
                                     </p>
                                 </div>
                             </div>
@@ -1148,12 +1175,10 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                             >
                                 <CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0" />
                                 <div>
-                                    <strong class="block text-sm font-bold"
-                                        >Contribution Sent Successfully!</strong
-                                    >
-                                    Your note/media file has been stored safely
-                                    and emailed directly to the administrator
-                                    for review.
+                                    <strong class="block text-sm font-bold">{{
+                                        t('modal.contribution_success_title')
+                                    }}</strong>
+                                    {{ t('modal.contribution_success') }}
                                 </div>
                             </div>
 
@@ -1170,13 +1195,14 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     <label
                                         class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                                     >
-                                        Note / Details (Optional if uploading a
-                                        file)
+                                        {{ t('modal.message_note') }}
                                     </label>
                                     <textarea
                                         v-model="contributionNote"
                                         rows="4"
-                                        placeholder="Add facts, birth/death place corrections, notes, or memory descriptions..."
+                                        :placeholder="
+                                            t('modal.message_placeholder')
+                                        "
                                         class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                                     ></textarea>
                                 </div>
@@ -1185,7 +1211,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     <label
                                         class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                                     >
-                                        Upload Media File (Optional)
+                                        {{ t('modal.attach_file') }}
                                     </label>
 
                                     <div
@@ -1205,13 +1231,12 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                         <p
                                             class="text-xs font-medium text-slate-700 dark:text-slate-300"
                                         >
-                                            Click or drag file here to upload
+                                            {{ t('modal.upload_drop') }}
                                         </p>
                                         <p
                                             class="mt-1 text-[11px] text-slate-400"
                                         >
-                                            Photos (JPG, PNG, WebP), PDFs, or
-                                            Audio (MP3, M4A). Max 20MB.
+                                            {{ t('modal.upload_formats') }}
                                         </p>
                                     </div>
 
@@ -1246,7 +1271,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                         <button
                                             @click="removeSelectedFile"
                                             class="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-red-500 dark:hover:bg-slate-800"
-                                            title="Remove file"
+                                            :title="t('modal.remove_file')"
                                         >
                                             <Trash2 class="h-4 w-4" />
                                         </button>
@@ -1270,8 +1295,8 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                         <Send v-else class="h-3.5 w-3.5" />
                                         {{
                                             submittingContribution
-                                                ? 'Sending Contribution...'
-                                                : 'Submit to Administrator'
+                                                ? t('modal.submitting')
+                                                : t('modal.submit_contribution')
                                         }}
                                     </button>
                                 </div>
@@ -1331,7 +1356,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 :src="activeMediaPreview.url"
                                 type="audio/mp4"
                             />
-                            Your browser does not support audio playback.
+                            {{ t('modal.audio_unsupported') }}
                         </audio>
                     </div>
 
@@ -1347,7 +1372,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                             class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
                         >
                             <ExternalLink class="h-4 w-4" />
-                            Open Original
+                            {{ t('modal.open_original') }}
                         </a>
                     </div>
                 </div>
