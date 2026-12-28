@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\File;
 
 class GedcomParserService
 {
+    protected const CACHE_SCHEMA_VERSION = 2;
+
     protected string $zipPath;
 
     protected string $storageMediaDir;
@@ -77,6 +79,21 @@ class GedcomParserService
             $content = File::get($this->cachePath);
             $decoded = json_decode($content, true);
             if ($decoded && is_array($decoded) && ! empty($decoded['individuals'])) {
+                $cacheVersion = (int) ($decoded['schema_version'] ?? 1);
+                $privateGed = storage_path('app/private/gedcom.ged');
+                if ($cacheVersion < self::CACHE_SCHEMA_VERSION && ! app()->environment('testing')) {
+                    try {
+                        if (File::exists($privateGed)) {
+                            return $this->parseAndCache(false, $privateGed);
+                        }
+                        if (File::exists($this->zipPath)) {
+                            return $this->parseAndCache(false);
+                        }
+                    } catch (\Throwable) {
+                        // Fall back to existing cached payload if re-parse fails
+                    }
+                }
+
                 /** @var list<string> $civilFamIds */
                 $civilFamIds = (array) config('gedcom.civil_partnerships', ['33325904']);
                 foreach ($civilFamIds as $cId) {
@@ -186,6 +203,7 @@ class GedcomParserService
         }
 
         $parsed = $this->parseRawGedcomLines($rawLines);
+        $parsed['schema_version'] = self::CACHE_SCHEMA_VERSION;
 
         File::ensureDirectoryExists(dirname($this->cachePath));
         $encoded = json_encode($parsed, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
@@ -659,6 +677,27 @@ class GedcomParserService
                     'is_portrait' => $isPortrait,
                 ]);
 
+                if (! empty($mRef['title'])) {
+                    $mediaItem['gedcom_title'] = $mRef['title'];
+                    $mediaItem['title'] = $mRef['title'];
+                }
+                if (! empty($mRef['date'])) {
+                    $mediaItem['date'] = $mRef['date'];
+                }
+                if (! empty($mRef['note'])) {
+                    $refNote = trim((string) $mRef['note']);
+                    $cleanRef = trim($refNote, '@');
+                    $resolvedRefNote = $notesMap[$refNote] ?? $notesMap[$cleanRef] ?? (! preg_match('/^@[^@]+@$/', $refNote) ? $refNote : '');
+                    if ($resolvedRefNote !== '') {
+                        $existingNotes = is_array($mediaItem['notes'] ?? null) ? $mediaItem['notes'] : [];
+                        if (! in_array($resolvedRefNote, $existingNotes, true)) {
+                            $existingNotes[] = $resolvedRefNote;
+                        }
+                        $mediaItem['notes'] = $existingNotes;
+                        $mediaItem['note'] = implode("\n\n", $existingNotes);
+                    }
+                }
+
                 if ($isPortrait) {
                     $mediaItem['portrait_url'] = "/api/gedcom/person/{$ind['id']}/portrait";
                 }
@@ -763,6 +802,19 @@ class GedcomParserService
             $gedcomTitle = '';
             $date = '';
             $objNotes = [];
+            $extractDateValue = function (array $node): string {
+                $val = trim((string) ($node['value'] ?? ''));
+                if ($val !== '') {
+                    return $val;
+                }
+                foreach ($node['sub'] ?? [] as $child) {
+                    if (in_array($child['tag'] ?? '', ['YEAR', 'DATE'], true) && ! empty($child['value'])) {
+                        return trim((string) $child['value']);
+                    }
+                }
+
+                return '';
+            };
             foreach ($rec['sub'] as $sub) {
                 if ($sub['tag'] === 'FILE') {
                     $file = basename($sub['value']);
@@ -771,16 +823,16 @@ class GedcomParserService
                             $form = $fsub['value'];
                         } elseif ($fsub['tag'] === 'TITL') {
                             $gedcomTitle = trim((string) $fsub['value']);
-                        } elseif ($fsub['tag'] === 'DATE' && $date === '') {
-                            $date = trim((string) $fsub['value']);
+                        } elseif (in_array($fsub['tag'], ['DATE', '_DATE'], true) && $date === '') {
+                            $date = $extractDateValue($fsub);
                         } elseif (($fsub['tag'] === 'NOTE' || $fsub['tag'] === 'SNOTE') && ! empty($fsub['value'])) {
                             $objNotes[] = trim((string) $fsub['value']);
                         }
                     }
                 } elseif ($sub['tag'] === 'TITL' && $gedcomTitle === '') {
                     $gedcomTitle = trim((string) $sub['value']);
-                } elseif ($sub['tag'] === 'DATE' && $date === '') {
-                    $date = trim((string) $sub['value']);
+                } elseif (in_array($sub['tag'], ['DATE', '_DATE'], true) && $date === '') {
+                    $date = $extractDateValue($sub);
                 } elseif (($sub['tag'] === 'NOTE' || $sub['tag'] === 'SNOTE') && ! empty($sub['value'])) {
                     $objNotes[] = trim((string) $sub['value']);
                 } elseif ($sub['tag'] === 'FORM' && empty($form)) {
@@ -911,6 +963,9 @@ class GedcomParserService
                     $mId = trim($sub['value'], '@');
                     if ($mId) {
                         $cropData = null;
+                        $refTitle = null;
+                        $refDate = null;
+                        $refNote = null;
                         foreach ($sub['sub'] ?? [] as $osub) {
                             if ($osub['tag'] === 'CROP') {
                                 $cTop = null;
@@ -937,11 +992,20 @@ class GedcomParserService
                                         'width' => $cWidth,
                                     ];
                                 }
+                            } elseif ($osub['tag'] === 'TITL' && ! empty($osub['value'])) {
+                                $refTitle = trim((string) $osub['value']);
+                            } elseif (in_array($osub['tag'], ['DATE', '_DATE'], true) && ! empty($osub['value'])) {
+                                $refDate = trim((string) $osub['value']);
+                            } elseif (($osub['tag'] === 'NOTE' || $osub['tag'] === 'SNOTE') && ! empty($osub['value'])) {
+                                $refNote = trim((string) $osub['value']);
                             }
                         }
                         $mediaRefs[] = [
                             'id' => $mId,
                             'crop' => $cropData,
+                            'title' => $refTitle,
+                            'date' => $refDate,
+                            'note' => $refNote,
                         ];
                         $mediaIds[] = $mId;
                     }
