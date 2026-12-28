@@ -375,12 +375,12 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
         >
             <!-- Header section -->
             <div
-                class="relative z-20 shrink-0 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-4 pb-4 text-white sm:p-6"
+                class="relative z-20 shrink-0 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-4 text-white sm:p-6 sm:pt-[calc(1.5rem+env(safe-area-inset-top,0px))]"
             >
                 <!-- Prominent Close Pill Button -->
                 <button
                     @click="emit('close')"
-                    class="absolute top-3 right-3 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xl transition-all hover:bg-indigo-500 active:scale-95 sm:top-4 sm:right-4"
+                    class="absolute top-[calc(0.75rem+env(safe-area-inset-top,0px))] right-[calc(0.75rem+env(safe-area-inset-right,0px))] z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xl transition-all hover:bg-indigo-500 active:scale-95 sm:top-[calc(1rem+env(safe-area-inset-top,0px))] sm:right-[calc(1rem+env(safe-area-inset-right,0px))]"
                     :title="t('modal.close_drawer')"
                 >
                     <X class="h-4 w-4" />
@@ -609,7 +609,9 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
             </div>
 
             <!-- Content Area -->
-            <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+            <div
+                class="min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:p-6 sm:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+            >
                 <div
                     v-if="loading"
                     class="flex flex-col items-center justify-center py-16 text-slate-400"
@@ -1307,11 +1309,12 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
             <!-- Media Preview Lightbox Modal -->
             <div
                 v-if="activeMediaPreview"
-                class="fixed inset-0 z-60 flex animate-in flex-col items-center justify-center bg-black/90 p-3 fade-in sm:p-6"
+                class="fixed inset-0 z-60 flex animate-in flex-col items-center justify-center bg-black/90 p-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] fade-in sm:p-6 sm:pt-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
             >
                 <button
                     @click="activeMediaPreview = null"
-                    class="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20 sm:top-6 sm:right-6"
+                    class="absolute top-[calc(1rem+env(safe-area-inset-top,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))] z-10 cursor-pointer rounded-full bg-white/15 p-3 text-white transition-colors hover:bg-white/25 sm:top-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:right-[calc(1.5rem+env(safe-area-inset-right,0px))]"
+                    :aria-label="t('common.close')"
                 >
                     <X class="h-6 w-6" />
                 </button>

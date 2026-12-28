@@ -485,7 +485,7 @@ onUnmounted(() => {
             :class="[
                 'absolute z-20 max-w-[calc(100vw-2rem)] transition-all duration-300',
                 isFullscreen
-                    ? 'top-4 left-4 sm:top-6 sm:left-6'
+                    ? 'top-[calc(1rem+env(safe-area-inset-top,0px))] left-[calc(1rem+env(safe-area-inset-left,0px))] sm:top-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:left-[calc(1.5rem+env(safe-area-inset-left,0px))]'
                     : 'top-3 left-3 sm:top-4 sm:left-4',
             ]"
         >

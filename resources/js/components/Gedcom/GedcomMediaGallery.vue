@@ -317,11 +317,12 @@ onMounted(() => {
         <!-- Preview Modal -->
         <div
             v-if="activePreviewItem"
-            class="fixed inset-0 z-60 flex animate-in flex-col items-center justify-center bg-black/90 p-3 fade-in sm:p-6"
+            class="fixed inset-0 z-60 flex animate-in flex-col items-center justify-center bg-black/90 p-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] fade-in sm:p-6 sm:pt-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
         >
             <button
                 @click="activePreviewItem = null"
-                class="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20 sm:top-6 sm:right-6"
+                class="absolute top-[calc(1rem+env(safe-area-inset-top,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))] z-10 cursor-pointer rounded-full bg-white/15 p-3 text-white transition-colors hover:bg-white/25 sm:top-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:right-[calc(1.5rem+env(safe-area-inset-right,0px))]"
+                :aria-label="t('common.close')"
             >
                 <X class="h-6 w-6" />
             </button>
