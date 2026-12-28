@@ -480,6 +480,29 @@ class GedcomParserService
         }
         $imageDimCache = [];
 
+        // Resolve note pointers on media objects before expanding into individuals
+        foreach ($objMap as &$obj) {
+            $rawObjNotes = isset($obj['notes']) && is_array($obj['notes']) ? $obj['notes'] : [];
+            $resolvedObjNotes = [];
+            foreach ($rawObjNotes as $nVal) {
+                $nStr = trim((string) $nVal);
+                if ($nStr === '') {
+                    continue;
+                }
+                $cleanRef = trim($nStr, '@');
+                if (isset($notesMap[$nStr])) {
+                    $resolvedObjNotes[] = $notesMap[$nStr];
+                } elseif (isset($notesMap[$cleanRef])) {
+                    $resolvedObjNotes[] = $notesMap[$cleanRef];
+                } elseif (! preg_match('/^@[^@]+@$/', $nStr)) {
+                    $resolvedObjNotes[] = $nStr;
+                }
+            }
+            $obj['notes'] = array_values(array_unique(array_filter($resolvedObjNotes)));
+            $obj['note'] = ! empty($obj['notes']) ? implode("\n\n", $obj['notes']) : null;
+        }
+        unset($obj);
+
         foreach ($indivMap as $id => &$ind) {
             $ind['spouses'] = array_values(array_unique($ind['spouses']));
             $ind['children'] = array_values(array_unique($ind['children']));
@@ -737,7 +760,9 @@ class GedcomParserService
         } elseif ($tag === 'OBJE') {
             $file = '';
             $form = '';
-            $title = '';
+            $gedcomTitle = '';
+            $date = '';
+            $objNotes = [];
             foreach ($rec['sub'] as $sub) {
                 if ($sub['tag'] === 'FILE') {
                     $file = basename($sub['value']);
@@ -745,11 +770,19 @@ class GedcomParserService
                         if ($fsub['tag'] === 'FORM') {
                             $form = $fsub['value'];
                         } elseif ($fsub['tag'] === 'TITL') {
-                            $title = $fsub['value'];
+                            $gedcomTitle = trim((string) $fsub['value']);
+                        } elseif ($fsub['tag'] === 'DATE' && $date === '') {
+                            $date = trim((string) $fsub['value']);
+                        } elseif (($fsub['tag'] === 'NOTE' || $fsub['tag'] === 'SNOTE') && ! empty($fsub['value'])) {
+                            $objNotes[] = trim((string) $fsub['value']);
                         }
                     }
-                } elseif ($sub['tag'] === 'TITL' && empty($title)) {
-                    $title = $sub['value'];
+                } elseif ($sub['tag'] === 'TITL' && $gedcomTitle === '') {
+                    $gedcomTitle = trim((string) $sub['value']);
+                } elseif ($sub['tag'] === 'DATE' && $date === '') {
+                    $date = trim((string) $sub['value']);
+                } elseif (($sub['tag'] === 'NOTE' || $sub['tag'] === 'SNOTE') && ! empty($sub['value'])) {
+                    $objNotes[] = trim((string) $sub['value']);
                 } elseif ($sub['tag'] === 'FORM' && empty($form)) {
                     $form = $sub['value'];
                 }
@@ -759,15 +792,17 @@ class GedcomParserService
                 return;
             }
 
-            if (empty($title)) {
-                $title = $file;
-            }
+            $title = $gedcomTitle !== '' ? $gedcomTitle : $file;
 
             $objects[$id] = [
                 'id' => $id,
                 'file' => $file,
                 'mime' => $form ?: $this->guessMime($file),
                 'title' => $title,
+                'gedcom_title' => $gedcomTitle !== '' ? $gedcomTitle : null,
+                'date' => $date !== '' ? $date : null,
+                'notes' => $objNotes,
+                'note' => null,
                 'url' => '/storage/gedcom/media/'.rawurlencode($file),
             ];
 

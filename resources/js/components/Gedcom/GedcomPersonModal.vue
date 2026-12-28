@@ -53,6 +53,26 @@ const activeTab = ref<'overview' | 'family' | 'media' | 'notes' | 'contribute'>(
     'overview',
 );
 const activeMediaPreview = ref<any>(null);
+const activeMediaNote = ref<any>(null);
+
+const getMediaNoteText = (item: any): string => {
+    if (!item) {
+        return '';
+    }
+
+    if (typeof item.note === 'string' && item.note.trim()) {
+        return item.note.trim();
+    }
+
+    if (Array.isArray(item.notes) && item.notes.length > 0) {
+        return item.notes
+            .map((n: unknown) => String(n ?? '').trim())
+            .filter(Boolean)
+            .join('\n\n');
+    }
+
+    return '';
+};
 
 const contributionNote = ref('');
 const selectedFile = ref<File | null>(null);
@@ -171,6 +191,7 @@ watch(
             fetchPersonDetails(newId);
             activeTab.value = 'overview';
             activeMediaPreview.value = null;
+            activeMediaNote.value = null;
         } else {
             personData.value = null;
         }
@@ -180,6 +201,18 @@ watch(
 
 const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && props.personId) {
+        if (activeMediaNote.value) {
+            activeMediaNote.value = null;
+
+            return;
+        }
+
+        if (activeMediaPreview.value) {
+            activeMediaPreview.value = null;
+
+            return;
+        }
+
         emit('close');
     }
 };
@@ -1055,72 +1088,108 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                 v-for="m in personData.person.media_items"
                                 :key="m.id"
                                 @click="activeMediaPreview = m"
-                                class="group relative aspect-square cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-slate-900 dark:border-slate-800"
+                                class="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs transition-all hover:border-indigo-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500"
                             >
-                                <img
+                                <div
+                                    class="relative aspect-square w-full overflow-hidden bg-slate-900"
+                                >
+                                    <img
+                                        v-if="
+                                            m.file.match(
+                                                /\.(jpg|jpeg|png|gif|webp)$/i,
+                                            )
+                                        "
+                                        :src="m.url"
+                                        :alt="m.title"
+                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                    <div
+                                        v-else-if="m.file.match(/\.pdf$/i)"
+                                        class="flex h-full w-full flex-col items-center justify-center bg-red-950/40 p-4 text-red-400"
+                                    >
+                                        <FileCode class="mb-2 h-10 w-10" />
+                                        <span
+                                            class="max-w-full truncate px-2 text-xs font-semibold"
+                                            >{{ m.title }}</span
+                                        >
+                                    </div>
+                                    <div
+                                        v-else-if="
+                                            m.file.match(
+                                                /\.(m4a|mp3|wav|ogg)$/i,
+                                            )
+                                        "
+                                        class="flex h-full w-full flex-col items-center justify-center bg-amber-950/40 p-4 text-amber-400"
+                                    >
+                                        <Volume2 class="mb-2 h-10 w-10" />
+                                        <span
+                                            class="max-w-full truncate px-2 text-xs font-semibold"
+                                            >{{ m.title }}</span
+                                        >
+                                    </div>
+                                    <div
+                                        v-else
+                                        class="flex h-full w-full flex-col items-center justify-center bg-slate-800 p-4 text-slate-400"
+                                    >
+                                        <FileText class="mb-2 h-10 w-10" />
+                                        <span
+                                            class="max-w-full truncate px-2 text-xs font-semibold"
+                                            >{{ m.title }}</span
+                                        >
+                                    </div>
+
+                                    <div
+                                        v-if="m.is_portrait"
+                                        class="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-md bg-indigo-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
+                                    >
+                                        <Sparkles class="h-2.5 w-2.5" />
+                                        {{ t('modal.portrait') }}
+                                    </div>
+                                    <div
+                                        v-else-if="m.crop"
+                                        class="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-md bg-emerald-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
+                                    >
+                                        {{ t('modal.tagged_face') }}
+                                    </div>
+                                </div>
+
+                                <div
                                     v-if="
-                                        m.file.match(
-                                            /\.(jpg|jpeg|png|gif|webp)$/i,
-                                        )
+                                        m.gedcom_title ||
+                                        (m.title && m.title !== m.file) ||
+                                        m.date ||
+                                        getMediaNoteText(m)
                                     "
-                                    :src="m.url"
-                                    :alt="m.title"
-                                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                                <div
-                                    v-else-if="m.file.match(/\.pdf$/i)"
-                                    class="flex h-full w-full flex-col items-center justify-center bg-red-950/40 p-4 text-red-400"
+                                    class="space-y-1 border-t border-slate-100 p-2.5 dark:border-slate-800/80"
                                 >
-                                    <FileCode class="mb-2 h-10 w-10" />
-                                    <span
-                                        class="max-w-full truncate px-2 text-xs font-semibold"
-                                        >{{ m.title }}</span
+                                    <div
+                                        v-if="
+                                            m.gedcom_title ||
+                                            (m.title && m.title !== m.file)
+                                        "
+                                        class="line-clamp-2 text-xs leading-snug font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400"
+                                        :title="m.gedcom_title || m.title"
                                     >
-                                </div>
-                                <div
-                                    v-else-if="
-                                        m.file.match(/\.(m4a|mp3|wav|ogg)$/i)
-                                    "
-                                    class="flex h-full w-full flex-col items-center justify-center bg-amber-950/40 p-4 text-amber-400"
-                                >
-                                    <Volume2 class="mb-2 h-10 w-10" />
-                                    <span
-                                        class="max-w-full truncate px-2 text-xs font-semibold"
-                                        >{{ m.title }}</span
+                                        {{ m.gedcom_title || m.title }}
+                                    </div>
+                                    <div
+                                        v-if="m.date"
+                                        class="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400"
                                     >
-                                </div>
-                                <div
-                                    v-else
-                                    class="flex h-full w-full flex-col items-center justify-center bg-slate-800 p-4 text-slate-400"
-                                >
-                                    <FileText class="mb-2 h-10 w-10" />
-                                    <span
-                                        class="max-w-full truncate px-2 text-xs font-semibold"
-                                        >{{ m.title }}</span
+                                        <Calendar class="h-3 w-3 shrink-0" />
+                                        <span class="truncate">{{
+                                            m.date
+                                        }}</span>
+                                    </div>
+                                    <button
+                                        v-if="getMediaNoteText(m)"
+                                        type="button"
+                                        @click.stop="activeMediaNote = m"
+                                        class="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-500 hover:underline dark:text-indigo-400 dark:hover:text-indigo-300"
                                     >
-                                </div>
-
-                                <div
-                                    v-if="m.is_portrait"
-                                    class="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-md bg-indigo-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
-                                >
-                                    <Sparkles class="h-2.5 w-2.5" />
-                                    {{ t('modal.portrait') }}
-                                </div>
-                                <div
-                                    v-else-if="m.crop"
-                                    class="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-md bg-emerald-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
-                                >
-                                    {{ t('modal.tagged_face') }}
-                                </div>
-
-                                <div
-                                    class="absolute inset-0 flex items-end bg-gradient-to-t from-black/80 via-transparent to-transparent p-2.5 opacity-0 transition-opacity group-hover:opacity-100"
-                                >
-                                    <span
-                                        class="truncate text-[11px] font-medium text-white"
-                                        >{{ m.title }}</span
-                                    >
+                                        <FileText class="h-3 w-3 shrink-0" />
+                                        <span>{{ t('modal.view_note') }}</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -1362,19 +1431,116 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                     </div>
 
                     <div
-                        class="mt-4 flex w-full items-center justify-between text-sm text-slate-300"
+                        class="mt-4 flex w-full items-center justify-between gap-3 text-sm text-slate-300"
                     >
-                        <span class="max-w-lg truncate font-medium">{{
-                            activeMediaPreview.title
-                        }}</span>
-                        <a
-                            :href="activeMediaPreview.url"
-                            target="_blank"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
+                        <div class="min-w-0">
+                            <div class="max-w-lg truncate font-medium">
+                                {{
+                                    activeMediaPreview.gedcom_title ||
+                                    activeMediaPreview.title
+                                }}
+                            </div>
+                            <div
+                                v-if="activeMediaPreview.date"
+                                class="mt-0.5 flex items-center gap-1 text-xs text-slate-400"
+                            >
+                                <Calendar class="h-3.5 w-3.5 shrink-0" />
+                                <span>{{ activeMediaPreview.date }}</span>
+                            </div>
+                        </div>
+                        <div class="flex shrink-0 items-center gap-2">
+                            <button
+                                v-if="getMediaNoteText(activeMediaPreview)"
+                                type="button"
+                                @click.stop="
+                                    activeMediaNote = activeMediaPreview
+                                "
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/30"
+                            >
+                                <FileText class="h-4 w-4" />
+                                {{ t('modal.view_note') }}
+                            </button>
+                            <a
+                                :href="activeMediaPreview.url"
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
+                            >
+                                <ExternalLink class="h-4 w-4" />
+                                {{ t('modal.open_original') }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Media Note Modal -->
+            <div
+                v-if="activeMediaNote"
+                @click="activeMediaNote = null"
+                class="fixed inset-0 z-70 flex animate-in items-center justify-center bg-black/75 p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] backdrop-blur-xs fade-in"
+            >
+                <div
+                    @click.stop
+                    class="flex max-h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                >
+                    <div
+                        class="flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/60"
+                    >
+                        <div class="min-w-0 flex-1">
+                            <div
+                                class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-600 uppercase dark:text-amber-400"
+                            >
+                                <FileText class="h-3.5 w-3.5 shrink-0" />
+                                <span>{{ t('modal.media_note_title') }}</span>
+                            </div>
+                            <h3
+                                class="mt-1 truncate text-sm font-bold text-slate-900 dark:text-white"
+                                :title="
+                                    activeMediaNote.gedcom_title ||
+                                    activeMediaNote.title
+                                "
+                            >
+                                {{
+                                    activeMediaNote.gedcom_title ||
+                                    activeMediaNote.title
+                                }}
+                            </h3>
+                            <p
+                                v-if="activeMediaNote.date"
+                                class="mt-0.5 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"
+                            >
+                                <Calendar class="h-3 w-3 shrink-0" />
+                                <span>{{ activeMediaNote.date }}</span>
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            @click="activeMediaNote = null"
+                            class="shrink-0 cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
+                            :aria-label="t('common.close')"
                         >
-                            <ExternalLink class="h-4 w-4" />
-                            {{ t('modal.open_original') }}
-                        </a>
+                            <X class="h-4 w-4" />
+                        </button>
+                    </div>
+
+                    <div class="overflow-y-auto px-5 py-4">
+                        <p
+                            class="text-sm leading-relaxed break-words whitespace-pre-line text-slate-700 dark:text-slate-200"
+                        >
+                            {{ getMediaNoteText(activeMediaNote) }}
+                        </p>
+                    </div>
+
+                    <div
+                        class="flex justify-end border-t border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-800/40"
+                    >
+                        <button
+                            type="button"
+                            @click="activeMediaNote = null"
+                            class="cursor-pointer rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                        >
+                            {{ t('common.close') }}
+                        </button>
                     </div>
                 </div>
             </div>

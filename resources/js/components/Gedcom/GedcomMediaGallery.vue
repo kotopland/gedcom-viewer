@@ -36,6 +36,26 @@ const meta = ref({
 });
 
 const activePreviewItem = ref<any>(null);
+const activeMediaNote = ref<any>(null);
+
+const getMediaNoteText = (item: any): string => {
+    if (!item) {
+        return '';
+    }
+
+    if (typeof item.note === 'string' && item.note.trim()) {
+        return item.note.trim();
+    }
+
+    if (Array.isArray(item.notes) && item.notes.length > 0) {
+        return item.notes
+            .map((n: unknown) => String(n ?? '').trim())
+            .filter(Boolean)
+            .join('\n\n');
+    }
+
+    return '';
+};
 let debounceTimer: any = null;
 
 const fetchMedia = async (page = 1) => {
@@ -277,8 +297,17 @@ onMounted(() => {
                         {{ item.title }}
                     </div>
                     <div class="mt-0.5 truncate text-[10px] text-slate-400">
-                        {{ item.file }}
+                        {{ item.date || item.file }}
                     </div>
+                    <button
+                        v-if="getMediaNoteText(item)"
+                        type="button"
+                        @click.stop="activeMediaNote = item"
+                        class="mt-1 inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-500 hover:underline dark:text-indigo-400 dark:hover:text-indigo-300"
+                    >
+                        <FileText class="h-3 w-3 shrink-0" />
+                        <span>{{ t('modal.view_note') }}</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -388,19 +417,103 @@ onMounted(() => {
                 </div>
 
                 <div
-                    class="mt-4 flex w-full items-center justify-between border-t border-white/10 pt-4 text-sm text-slate-300"
+                    class="mt-4 flex w-full items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-slate-300"
                 >
-                    <span class="max-w-lg truncate font-medium">{{
-                        activePreviewItem.title
-                    }}</span>
-                    <a
-                        :href="activePreviewItem.url"
-                        target="_blank"
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
+                    <div class="min-w-0">
+                        <div class="max-w-lg truncate font-medium">
+                            {{ activePreviewItem.title }}
+                        </div>
+                        <div
+                            v-if="activePreviewItem.date"
+                            class="mt-0.5 text-xs text-slate-400"
+                        >
+                            {{ activePreviewItem.date }}
+                        </div>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <button
+                            v-if="getMediaNoteText(activePreviewItem)"
+                            type="button"
+                            @click.stop="activeMediaNote = activePreviewItem"
+                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/30"
+                        >
+                            <FileText class="h-4 w-4" />
+                            {{ t('modal.view_note') }}
+                        </button>
+                        <a
+                            :href="activePreviewItem.url"
+                            target="_blank"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
+                        >
+                            <ExternalLink class="h-4 w-4" />
+                            {{ t('media.open_original_file') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Media Note Modal -->
+        <div
+            v-if="activeMediaNote"
+            @click="activeMediaNote = null"
+            class="fixed inset-0 z-70 flex animate-in items-center justify-center bg-black/75 p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] backdrop-blur-xs fade-in"
+        >
+            <div
+                @click.stop
+                class="flex max-h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            >
+                <div
+                    class="flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/60"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div
+                            class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-600 uppercase dark:text-amber-400"
+                        >
+                            <FileText class="h-3.5 w-3.5 shrink-0" />
+                            <span>{{ t('modal.media_note_title') }}</span>
+                        </div>
+                        <h3
+                            class="mt-1 truncate text-sm font-bold text-slate-900 dark:text-white"
+                            :title="activeMediaNote.title"
+                        >
+                            {{ activeMediaNote.title }}
+                        </h3>
+                        <p
+                            v-if="activeMediaNote.date"
+                            class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                        >
+                            {{ activeMediaNote.date }}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="activeMediaNote = null"
+                        class="shrink-0 cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
+                        :aria-label="t('common.close')"
                     >
-                        <ExternalLink class="h-4 w-4" />
-                        {{ t('media.open_original_file') }}
-                    </a>
+                        <X class="h-4 w-4" />
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto px-5 py-4">
+                    <p
+                        class="text-sm leading-relaxed break-words whitespace-pre-line text-slate-700 dark:text-slate-200"
+                    >
+                        {{ getMediaNoteText(activeMediaNote) }}
+                    </p>
+                </div>
+
+                <div
+                    class="flex justify-end border-t border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-800/40"
+                >
+                    <button
+                        type="button"
+                        @click="activeMediaNote = null"
+                        class="cursor-pointer rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                    >
+                        {{ t('common.close') }}
+                    </button>
                 </div>
             </div>
         </div>
