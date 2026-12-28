@@ -214,7 +214,7 @@ const onPointerDown = (e: PointerEvent) => {
 
     const target = e.target as HTMLElement;
 
-    if (target.closest('button, select, input, a, [data-clickable]')) {
+    if (target.closest('button, select, input, a')) {
         return;
     }
 
@@ -266,14 +266,14 @@ const onPointerUp = (e?: PointerEvent) => {
     setTimeout(() => {
         isDragging.value = false;
         dragMoved = false;
-    }, 50);
+    }, 150);
 };
 
 const onTouchStart = (e: TouchEvent) => {
     if (e.touches.length === 1) {
         const target = e.target as HTMLElement;
 
-        if (target.closest('button, select, input, a, [data-clickable]')) {
+        if (target.closest('button, select, input, a')) {
             return;
         }
 
@@ -365,7 +365,7 @@ const onTouchEnd = (e: TouchEvent) => {
         setTimeout(() => {
             isDragging.value = false;
             dragMoved = false;
-        }, 50);
+        }, 150);
     } else if (e.touches.length === 1) {
         initialPinchDistance = null;
         const t = e.touches[0];

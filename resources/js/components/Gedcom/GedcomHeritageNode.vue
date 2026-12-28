@@ -156,7 +156,6 @@ const placeTextClass = computed(() => {
 <template>
     <div
         @click="emit('select-person', person.id)"
-        data-clickable="true"
         class="heritage-node-card group relative flex h-[460px] shrink-0 cursor-pointer flex-col items-center transition-transform duration-200 select-none hover:scale-[1.02]"
         :style="{ width: `${portraitDiameter}px` }"
     >
@@ -203,7 +202,6 @@ const placeTextClass = computed(() => {
         >
             <div
                 @click.stop="emit('select-person', person.id)"
-                data-clickable="true"
                 class="flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-slate-400/80 bg-slate-100 shadow-xl ring-2 ring-slate-900/20 transition-all duration-200 hover:scale-[1.03] hover:ring-4 hover:ring-indigo-500/50 dark:border-slate-500 dark:bg-slate-800 dark:ring-black/40"
                 :style="{
                     width: `${portraitDiameter}px`,
