@@ -8,6 +8,7 @@ use App\Services\GedcomParserService;
 use App\Services\GedcomRelationshipService;
 use App\Services\GedcomSearchService;
 use App\Services\LineagePermissionService;
+use App\Services\MediaThumbnailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -728,6 +729,15 @@ class GedcomController extends Controller
         }
         unset($te);
 
+        if (! empty($ind['media_items']) && is_array($ind['media_items'])) {
+            foreach ($ind['media_items'] as &$mItem) {
+                if (! empty($mItem['file']) && empty($mItem['thumbnail_url'])) {
+                    $mItem['thumbnail_url'] = '/storage/gedcom/thumbnails/'.rawurlencode((string) $mItem['file']);
+                }
+            }
+            unset($mItem);
+        }
+
         $personData = array_merge($ind, [
             'events' => $timelineEvents,
         ]);
@@ -1095,6 +1105,9 @@ class GedcomController extends Controller
 
             $obj['people'] = $objectPeopleMap[$obj['id']] ?? [];
             $obj['category'] = $isImage ? 'photo' : ($isPdf ? 'document' : ($isAudio ? 'audio' : 'other'));
+            if (! empty($obj['file']) && empty($obj['thumbnail_url'])) {
+                $obj['thumbnail_url'] = '/storage/gedcom/thumbnails/'.rawurlencode((string) $obj['file']);
+            }
             $filtered[] = $obj;
         }
 
@@ -1137,6 +1150,31 @@ class GedcomController extends Controller
 
         return response()->file($path, [
             'Content-Type' => $contentType,
+            'Cache-Control' => 'public, max-age=31536000',
+        ]);
+    }
+
+    public function serveThumbnail(string $filename, MediaThumbnailService $thumbnails): BinaryFileResponse
+    {
+        $safeFilename = basename($filename);
+        $sourcePath = storage_path('app/public/gedcom/media/'.$safeFilename);
+
+        if (! File::exists($sourcePath)) {
+            $sourcePath = storage_path('app/private/'.$safeFilename);
+        }
+
+        if (! File::exists($sourcePath)) {
+            abort(404, __('Media file not found'));
+        }
+
+        $thumbPath = $thumbnails->getOrGenerateThumbnail($sourcePath, $safeFilename);
+
+        if (! $thumbPath || ! File::exists($thumbPath)) {
+            abort(404, __('Media file not found'));
+        }
+
+        return response()->file($thumbPath, [
+            'Content-Type' => 'image/jpeg',
             'Cache-Control' => 'public, max-age=31536000',
         ]);
     }

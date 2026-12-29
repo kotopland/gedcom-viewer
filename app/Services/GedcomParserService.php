@@ -143,6 +143,11 @@ class GedcomParserService
             if (File::exists($this->storageCropsDir)) {
                 File::cleanDirectory($this->storageCropsDir);
             }
+
+            $thumbDir = storage_path('app/public/gedcom/thumbnails');
+            if (File::exists($thumbDir)) {
+                File::cleanDirectory($thumbDir);
+            }
         }
 
         $this->extractMediaFiles();
@@ -856,6 +861,7 @@ class GedcomParserService
                 'notes' => $objNotes,
                 'note' => null,
                 'url' => '/storage/gedcom/media/'.rawurlencode($file),
+                'thumbnail_url' => '/storage/gedcom/thumbnails/'.rawurlencode($file),
             ];
 
         } elseif ($tag === 'INDI') {

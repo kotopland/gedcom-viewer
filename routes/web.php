@@ -39,6 +39,7 @@ Route::middleware(['auth', 'superuser.verified'])->group(function () {
     Route::get('/gedcom', [GedcomController::class, 'index'])->name('gedcom.index');
     Route::get('/storage/gedcom/media/{filename}', [GedcomController::class, 'serveMedia'])->where('filename', '.*')->name('gedcom.storage.media');
     Route::get('/storage/gedcom/crops/{filename}', [GedcomController::class, 'serveCropMedia'])->where('filename', '.*')->name('gedcom.storage.crops');
+    Route::get('/storage/gedcom/thumbnails/{filename}', [GedcomController::class, 'serveThumbnail'])->where('filename', '.*')->name('gedcom.storage.thumbnails');
     Route::get('/storage/contributions/{filename}', [GedcomController::class, 'serveContributionMedia'])->where('filename', '.*')->name('gedcom.storage.contributions');
     Route::get('/gedcom/media-file/{filename}', [GedcomController::class, 'serveMedia'])->where('filename', '.*')->name('gedcom.media.file');
 

@@ -54,6 +54,19 @@ const activeTab = ref<'overview' | 'family' | 'media' | 'notes' | 'contribute'>(
 );
 const activeMediaPreview = ref<any>(null);
 const activeMediaNote = ref<any>(null);
+const failedThumbnails = ref<Record<string, boolean>>({});
+
+const markThumbnailFailed = (id: string) => {
+    failedThumbnails.value = { ...failedThumbnails.value, [id]: true };
+};
+
+const hasThumbnail = (m: any): boolean => {
+    if (!m?.thumbnail_url || failedThumbnails.value[m.id]) {
+        return false;
+    }
+
+    return !String(m.file || '').match(/\.(m4a|mp3|wav|ogg)$/i);
+};
 
 const getMediaNoteText = (item: any): string => {
     if (!item) {
@@ -192,6 +205,7 @@ watch(
             activeTab.value = 'overview';
             activeMediaPreview.value = null;
             activeMediaNote.value = null;
+            failedThumbnails.value = {};
         } else {
             personData.value = null;
         }
@@ -1094,7 +1108,15 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                     class="relative aspect-square w-full overflow-hidden bg-slate-900"
                                 >
                                     <img
-                                        v-if="
+                                        v-if="hasThumbnail(m)"
+                                        :src="m.thumbnail_url"
+                                        :alt="m.title"
+                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        loading="lazy"
+                                        @error="markThumbnailFailed(m.id)"
+                                    />
+                                    <img
+                                        v-else-if="
                                             m.file.match(
                                                 /\.(jpg|jpeg|png|gif|webp)$/i,
                                             )
@@ -1102,6 +1124,7 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                         :src="m.url"
                                         :alt="m.title"
                                         class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        loading="lazy"
                                     />
                                     <div
                                         v-else-if="m.file.match(/\.pdf$/i)"
@@ -1150,6 +1173,15 @@ const getEventBadgeStyle = (tag: string, title?: string) => {
                                         class="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-md bg-emerald-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
                                     >
                                         {{ t('modal.tagged_face') }}
+                                    </div>
+                                    <div
+                                        v-if="
+                                            m.file.match(/\.pdf$/i) &&
+                                            hasThumbnail(m)
+                                        "
+                                        class="absolute top-2 right-2 z-10 rounded-md bg-red-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-md"
+                                    >
+                                        {{ t('media.pdf_badge') }}
                                     </div>
                                 </div>
 

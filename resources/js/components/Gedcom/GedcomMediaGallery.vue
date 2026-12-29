@@ -37,6 +37,19 @@ const meta = ref({
 
 const activePreviewItem = ref<any>(null);
 const activeMediaNote = ref<any>(null);
+const failedThumbnails = ref<Record<string, boolean>>({});
+
+const markThumbnailFailed = (id: string) => {
+    failedThumbnails.value = { ...failedThumbnails.value, [id]: true };
+};
+
+const hasThumbnail = (item: any): boolean => {
+    if (!item?.thumbnail_url || failedThumbnails.value[item.id]) {
+        return false;
+    }
+
+    return item.category !== 'audio';
+};
 
 const getMediaNoteText = (item: any): string => {
     if (!item) {
@@ -242,7 +255,16 @@ onMounted(() => {
                     class="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-slate-950"
                 >
                     <img
-                        v-if="item.category === 'photo'"
+                        v-if="hasThumbnail(item)"
+                        :src="item.thumbnail_url"
+                        :alt="item.title"
+                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                        @error="markThumbnailFailed(item.id)"
+                    />
+
+                    <img
+                        v-else-if="item.category === 'photo'"
                         :src="item.url"
                         :alt="item.title"
                         class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -277,6 +299,16 @@ onMounted(() => {
                     >
                         <FileText class="mb-2 h-10 w-10" />
                     </div>
+
+                    <!-- PDF corner badge when thumbnail is rendered -->
+                    <span
+                        v-if="
+                            item.category === 'document' && hasThumbnail(item)
+                        "
+                        class="absolute top-2 left-2 rounded-md bg-red-600/90 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-xs"
+                    >
+                        {{ t('media.pdf_badge') }}
+                    </span>
 
                     <!-- Linked people count badge -->
                     <span
